@@ -87,6 +87,30 @@ class CosmoForumTests(unittest.TestCase):
             summary["matrix_m0_m5"]["M5_forum_cosmo"]["avg_segments"],
         )
 
+    def test_concurrent_dag_matches_sequential_exactly(self):
+        from cosmo_memory_a5.rsi_runner import evaluate_condition
+
+        dev = load_conversations(sample_indices=DEV_INDICES, max_qa_per_sample=12)
+        seq = evaluate_condition(
+            CONDITION_PRESETS["M5_forum_cosmo"],
+            dev,
+            deterministic_mock_llm,
+            update_forum_outcomes=True,
+            max_workers=1,
+            return_records=True,
+        )
+        par = evaluate_condition(
+            CONDITION_PRESETS["M5_forum_cosmo"],
+            dev,
+            deterministic_mock_llm,
+            update_forum_outcomes=True,
+            max_workers=8,
+            return_records=True,
+        )
+        self.assertEqual(seq["overall_f1"], par["overall_f1"])
+        self.assertEqual(seq["avg_segments"], par["avg_segments"])
+        self.assertEqual(seq["records"], par["records"])
+
 
 if __name__ == "__main__":
     unittest.main()

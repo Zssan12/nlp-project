@@ -1,0 +1,815 @@
+{
+  "matrix_m0_m5": {
+    "M0_no_memory": {
+      "dev_f1": 0.0806,
+      "sealed_f1": 0.0324,
+      "gap_dev_minus_sealed": 0.0482,
+      "avg_segments": 0.0
+    },
+    "M1_baseline_bm25": {
+      "dev_f1": 0.37,
+      "sealed_f1": 0.3752,
+      "gap_dev_minus_sealed": -0.0052,
+      "avg_segments": 5.0
+    },
+    "M2_long_chain_raw": {
+      "dev_f1": 0.3379,
+      "sealed_f1": 0.3659,
+      "gap_dev_minus_sealed": -0.0281,
+      "avg_segments": 15.0
+    },
+    "M3_memory_forum": {
+      "dev_f1": 0.3778,
+      "sealed_f1": 0.4041,
+      "gap_dev_minus_sealed": -0.0263,
+      "avg_segments": 8.0
+    },
+    "M4_cosmo_split_merge": {
+      "dev_f1": 0.3876,
+      "sealed_f1": 0.3833,
+      "gap_dev_minus_sealed": 0.0043,
+      "avg_segments": 6.0
+    },
+    "M5_forum_cosmo": {
+      "dev_f1": 0.3614,
+      "sealed_f1": 0.3833,
+      "gap_dev_minus_sealed": -0.0219,
+      "avg_segments": 6.0
+    }
+  },
+  "rsi_outer_loop": {
+    "independent": {
+      "final_condition": "M1_baseline_bm25+top_k_10",
+      "dev_f1": 0.3925,
+      "sealed_f1": 0.4041,
+      "gap_dev_minus_sealed": -0.0116
+    },
+    "iterative_no_forum": {
+      "final_condition": "M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10",
+      "dev_f1": 0.3866,
+      "sealed_f1": 0.395,
+      "gap_dev_minus_sealed": -0.0084
+    },
+    "iterative_forum": {
+      "final_condition": "M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10",
+      "dev_f1": 0.3866,
+      "sealed_f1": 0.395,
+      "gap_dev_minus_sealed": -0.0084
+    }
+  },
+  "independent_history": [
+    {
+      "mutation": "enable_forum",
+      "dev_f1": 0.37,
+      "avg_segments": 5.0
+    },
+    {
+      "mutation": "enable_cosmo",
+      "dev_f1": 0.3734,
+      "avg_segments": 5.28
+    },
+    {
+      "mutation": "long_chain_expand",
+      "dev_f1": 0.3379,
+      "avg_segments": 15.0
+    },
+    {
+      "mutation": "tight_segments_4",
+      "dev_f1": 0.3569,
+      "avg_segments": 4.0
+    },
+    {
+      "mutation": "merge_loose_040",
+      "dev_f1": 0.37,
+      "avg_segments": 5.0
+    },
+    {
+      "mutation": "merge_strict_070",
+      "dev_f1": 0.37,
+      "avg_segments": 5.0
+    },
+    {
+      "mutation": "top_k_10",
+      "dev_f1": 0.3925,
+      "avg_segments": 8.0
+    },
+    {
+      "mutation": "disable_forum",
+      "dev_f1": 0.37,
+      "avg_segments": 5.0
+    }
+  ],
+  "iterative_no_forum_history": [
+    {
+      "mutation": "enable_forum",
+      "dev_f1": 0.37,
+      "kept": false,
+      "avg_segments": 5.0
+    },
+    {
+      "mutation": "enable_cosmo",
+      "dev_f1": 0.3734,
+      "kept": true,
+      "avg_segments": 5.28
+    },
+    {
+      "mutation": "long_chain_expand",
+      "dev_f1": 0.3201,
+      "kept": false,
+      "avg_segments": 6.0
+    },
+    {
+      "mutation": "tight_segments_4",
+      "dev_f1": 0.3684,
+      "kept": false,
+      "avg_segments": 4.0
+    },
+    {
+      "mutation": "merge_loose_040",
+      "dev_f1": 0.3773,
+      "kept": true,
+      "avg_segments": 5.01
+    },
+    {
+      "mutation": "merge_strict_070",
+      "dev_f1": 0.3734,
+      "kept": false,
+      "avg_segments": 5.3
+    },
+    {
+      "mutation": "top_k_10",
+      "dev_f1": 0.3866,
+      "kept": true,
+      "avg_segments": 6.0
+    },
+    {
+      "mutation": "disable_forum",
+      "dev_f1": 0.3866,
+      "kept": false,
+      "avg_segments": 6.0
+    }
+  ],
+  "iterative_forum_history": [
+    {
+      "mutation": "enable_forum",
+      "dev_f1": 0.3656,
+      "kept": false,
+      "avg_segments": 4.67
+    },
+    {
+      "mutation": "enable_cosmo",
+      "dev_f1": 0.3734,
+      "kept": true,
+      "avg_segments": 5.28
+    },
+    {
+      "mutation": "long_chain_expand",
+      "dev_f1": 0.3201,
+      "kept": false,
+      "avg_segments": 6.0
+    },
+    {
+      "mutation": "tight_segments_4",
+      "dev_f1": 0.3684,
+      "kept": false,
+      "avg_segments": 4.0
+    },
+    {
+      "mutation": "merge_loose_040",
+      "dev_f1": 0.3773,
+      "kept": true,
+      "avg_segments": 5.01
+    },
+    {
+      "mutation": "merge_strict_070",
+      "dev_f1": 0.3734,
+      "kept": false,
+      "avg_segments": 5.3
+    },
+    {
+      "mutation": "top_k_10",
+      "dev_f1": 0.3866,
+      "kept": true,
+      "avg_segments": 6.0
+    },
+    {
+      "mutation": "disable_forum",
+      "dev_f1": 0.3866,
+      "kept": false,
+      "avg_segments": 6.0
+    }
+  ],
+  "matrix_details": {
+    "M0_no_memory": {
+      "dev": {
+        "overall_f1": 0.08059239888991003,
+        "count": 418,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.07764708310356044,
+            "count": 67
+          },
+          "temporal": {
+            "f1": 0.046079788267288264,
+            "count": 64
+          },
+          "multi_hop": {
+            "f1": 0.11779292002415735,
+            "count": 18
+          },
+          "open_domain": {
+            "f1": 0.09446623033138773,
+            "count": 173
+          },
+          "adversarial": {
+            "f1": 0.07367949282471341,
+            "count": 96
+          }
+        },
+        "avg_segments": 0.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 0
+      },
+      "sealed": {
+        "overall_f1": 0.03238353325800324,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.02698566884947959,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.005541125541125541,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.06630541871921183,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.04512266709779636,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.023176526241353898,
+            "count": 86
+          }
+        },
+        "avg_segments": 0.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 0
+      }
+    },
+    "M1_baseline_bm25": {
+      "dev": {
+        "overall_f1": 0.36997174903520214,
+        "count": 418,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.18582180625261155,
+            "count": 67
+          },
+          "temporal": {
+            "f1": 0.4025398212898213,
+            "count": 64
+          },
+          "multi_hop": {
+            "f1": 0.006971256971256971,
+            "count": 18
+          },
+          "open_domain": {
+            "f1": 0.5347033953040682,
+            "count": 173
+          },
+          "adversarial": {
+            "f1": 0.24798345314744308,
+            "count": 96
+          }
+        },
+        "avg_segments": 5.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 418
+      },
+      "sealed": {
+        "overall_f1": 0.3751859669869366,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.1924699483523013,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.47953320381550046,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.08135964912280702,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.523638591977237,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.18046382102469652,
+            "count": 86
+          }
+        },
+        "avg_segments": 5.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 394
+      }
+    },
+    "M2_long_chain_raw": {
+      "dev": {
+        "overall_f1": 0.3378561557172027,
+        "count": 418,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.15905590035787062,
+            "count": 67
+          },
+          "temporal": {
+            "f1": 0.3897413603639464,
+            "count": 64
+          },
+          "multi_hop": {
+            "f1": 0.14161281202822312,
+            "count": 18
+          },
+          "open_domain": {
+            "f1": 0.47306973908742395,
+            "count": 173
+          },
+          "adversarial": {
+            "f1": 0.2211831794155048,
+            "count": 96
+          }
+        },
+        "avg_segments": 15.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 418
+      },
+      "sealed": {
+        "overall_f1": 0.36592542247559046,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.22424706200375497,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.46007911419669245,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.2906184866184866,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.4855410789933962,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.16039761084835585,
+            "count": 86
+          }
+        },
+        "avg_segments": 15.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 394
+      }
+    },
+    "M3_memory_forum": {
+      "dev": {
+        "overall_f1": 0.37780195803203714,
+        "count": 418,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.19810921420841665,
+            "count": 67
+          },
+          "temporal": {
+            "f1": 0.45937491328116326,
+            "count": 64
+          },
+          "multi_hop": {
+            "f1": 0.10699243143687588,
+            "count": 18
+          },
+          "open_domain": {
+            "f1": 0.5272400437473374,
+            "count": 173
+          },
+          "adversarial": {
+            "f1": 0.23030745126333363,
+            "count": 96
+          }
+        },
+        "avg_segments": 7.935406698564593,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 418
+      },
+      "sealed": {
+        "overall_f1": 0.4041270195484533,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.2024472364404491,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.5152744561835471,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.2672910216718266,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.530489013379425,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.22281072780388786,
+            "count": 86
+          }
+        },
+        "avg_segments": 8.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 394
+      }
+    },
+    "M4_cosmo_split_merge": {
+      "dev": {
+        "overall_f1": 0.38758284551574756,
+        "count": 418,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.19829508126388307,
+            "count": 67
+          },
+          "temporal": {
+            "f1": 0.41932945526695525,
+            "count": 64
+          },
+          "multi_hop": {
+            "f1": 0.06851838469485529,
+            "count": 18
+          },
+          "open_domain": {
+            "f1": 0.572354040987159,
+            "count": 173
+          },
+          "adversarial": {
+            "f1": 0.22537701904720095,
+            "count": 96
+          }
+        },
+        "avg_segments": 6.0,
+        "avg_cosmo_merged": 0.09569377990430622,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 418
+      },
+      "sealed": {
+        "overall_f1": 0.38327376728496004,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.18498819893556734,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.49089036517266177,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.24464285714285716,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.5269150458710177,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.16887556887556887,
+            "count": 86
+          }
+        },
+        "avg_segments": 6.0,
+        "avg_cosmo_merged": 0.1319796954314721,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 394
+      }
+    },
+    "M5_forum_cosmo": {
+      "dev": {
+        "overall_f1": 0.36135553595892667,
+        "count": 418,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.19757264077505712,
+            "count": 67
+          },
+          "temporal": {
+            "f1": 0.4533369408369408,
+            "count": 64
+          },
+          "multi_hop": {
+            "f1": 0.12435300719614445,
+            "count": 18
+          },
+          "open_domain": {
+            "f1": 0.4869535871304639,
+            "count": 173
+          },
+          "adversarial": {
+            "f1": 0.2324412310649733,
+            "count": 96
+          }
+        },
+        "avg_segments": 6.0,
+        "avg_cosmo_merged": 0.09569377990430622,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 418
+      },
+      "sealed": {
+        "overall_f1": 0.38327376728496004,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.18498819893556734,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.49089036517266177,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.24464285714285716,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.5269150458710177,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.16887556887556887,
+            "count": 86
+          }
+        },
+        "avg_segments": 6.0,
+        "avg_cosmo_merged": 0.1319796954314721,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 394
+      }
+    }
+  },
+  "rsi_details": {
+    "independent": {
+      "final_config": {
+        "condition_name": "M1_baseline_bm25+top_k_10",
+        "memory_enabled": true,
+        "top_k": 10,
+        "max_items": 8,
+        "use_forum": false,
+        "drop_collapsed": false,
+        "use_cosmo": false,
+        "cosmo_max_segments": 6,
+        "cosmo_merge_jaccard": 0.55,
+        "answer_mode": "standard"
+      },
+      "dev_f1": 0.3925,
+      "sealed": {
+        "overall_f1": 0.4041270195484533,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.2024472364404491,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.5152744561835471,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.2672910216718266,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.530489013379425,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.22281072780388786,
+            "count": 86
+          }
+        },
+        "avg_segments": 8.0,
+        "avg_cosmo_merged": 0.0,
+        "avg_cosmo_split": 0.0,
+        "retrieval_calls": 394
+      }
+    },
+    "iterative_no_forum": {
+      "final_config": {
+        "condition_name": "M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10",
+        "memory_enabled": true,
+        "top_k": 10,
+        "max_items": 8,
+        "use_forum": false,
+        "drop_collapsed": false,
+        "use_cosmo": true,
+        "cosmo_max_segments": 6,
+        "cosmo_merge_jaccard": 0.4,
+        "answer_mode": "short_chain"
+      },
+      "dev_f1": 0.3866,
+      "sealed": {
+        "overall_f1": 0.39503751782776486,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.18649414912572806,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.5187545619363801,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.24325396825396822,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.5411431380402864,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.17267293430084127,
+            "count": 86
+          }
+        },
+        "avg_segments": 5.99746192893401,
+        "avg_cosmo_merged": 0.7106598984771574,
+        "avg_cosmo_split": 0.007614213197969543,
+        "retrieval_calls": 394
+      }
+    },
+    "iterative_forum": {
+      "final_config": {
+        "condition_name": "M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10",
+        "memory_enabled": true,
+        "top_k": 10,
+        "max_items": 8,
+        "use_forum": false,
+        "drop_collapsed": false,
+        "use_cosmo": true,
+        "cosmo_max_segments": 6,
+        "cosmo_merge_jaccard": 0.4,
+        "answer_mode": "short_chain"
+      },
+      "dev_f1": 0.3866,
+      "sealed": {
+        "overall_f1": 0.39503751782776486,
+        "count": 394,
+        "by_category": {
+          "single_hop": {
+            "f1": 0.18649414912572806,
+            "count": 52
+          },
+          "temporal": {
+            "f1": 0.5187545619363801,
+            "count": 66
+          },
+          "multi_hop": {
+            "f1": 0.24325396825396822,
+            "count": 20
+          },
+          "open_domain": {
+            "f1": 0.5411431380402864,
+            "count": 170
+          },
+          "adversarial": {
+            "f1": 0.17267293430084127,
+            "count": 86
+          }
+        },
+        "avg_segments": 5.99746192893401,
+        "avg_cosmo_merged": 0.7106598984771574,
+        "avg_cosmo_split": 0.007614213197969543,
+        "retrieval_calls": 394
+      },
+      "forum_stats": {
+        "self_citations": 1954,
+        "outcome_events": 1954,
+        "tracked_memories": 678,
+        "collapsed_memories": 10
+      }
+    }
+  },
+  "bootstrap_vs_m1_sealed": {
+    "M0_no_memory": {
+      "mean_diff": -0.3428,
+      "ci_low": -0.3849,
+      "ci_high": -0.3025
+    },
+    "M2_long_chain_raw": {
+      "mean_diff": -0.0093,
+      "ci_low": -0.0388,
+      "ci_high": 0.0198
+    },
+    "M3_memory_forum": {
+      "mean_diff": 0.0289,
+      "ci_low": 0.0058,
+      "ci_high": 0.0509
+    },
+    "M4_cosmo_split_merge": {
+      "mean_diff": 0.0081,
+      "ci_low": -0.0137,
+      "ci_high": 0.034
+    },
+    "M5_forum_cosmo": {
+      "mean_diff": 0.0081,
+      "ci_low": -0.0137,
+      "ci_high": 0.034
+    }
+  },
+  "failure_traces": [
+    {
+      "type": "long_chain_distraction_repaired_by_cosmo",
+      "qa_index": 241,
+      "question": "When did Calvin and Frank Ocean start collaborating?",
+      "gold": "August 2022",
+      "category": 2,
+      "M2_long_chain_raw": {
+        "pred": "By late May 2023 (touring together 'last week' as of 2023-05-31; tour already referenced on 2023-04-20).",
+        "f1": 0.0,
+        "segments": 15
+      },
+      "M5_forum_cosmo": {
+        "pred": "August 2022",
+        "f1": 1.0,
+        "segments": 6
+      }
+    },
+    {
+      "type": "cosmo_segment_budget_info_loss",
+      "qa_index": 262,
+      "question": "Which band was Dave's favorite at the music festival in April 2023?",
+      "gold": "Aerosmith",
+      "category": 4,
+      "M1_baseline_bm25": {
+        "pred": "Aerosmith",
+        "f1": 1.0,
+        "segments": 5
+      },
+      "M4_cosmo_split_merge": {
+        "pred": "Insufficient evidence",
+        "f1": 0.0,
+        "segments": 6
+      }
+    },
+    {
+      "type": "m5_sealed_residual_error",
+      "qa_index": 0,
+      "question": "What are John's suspected health problems?",
+      "gold": "Obesity",
+      "category": 3,
+      "M5_forum_cosmo": {
+        "pred": "Not mentioned in evidence",
+        "f1": 0.0,
+        "segments": 6
+      }
+    }
+  ],
+  "meta": {
+    "wall_seconds": 524.43,
+    "dev_memories": 1236,
+    "sealed_memories": 1238,
+    "dev_qa_count": 418,
+    "sealed_qa_count": 394,
+    "budget": 8,
+    "max_workers": 24,
+    "model": "deepseek-v4.1-flash",
+    "base_url": "https://api.zzzxx.online/v1",
+    "reasoning_effort": "none",
+    "llm_usage": {
+      "api_calls": 3111,
+      "cache_hits": 12975,
+      "prompt_tokens": 1129919,
+      "completion_tokens": 251587,
+      "total_tokens": 1381506,
+      "api_latency_s": 7774.189,
+      "errors": 0
+    }
+  }
+}

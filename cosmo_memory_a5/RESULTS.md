@@ -1,0 +1,89 @@
+# CoSMo Split-Merge + Memory Forum + Matched-Budget RSI Results (`cosmo_memory_a5`)
+
+## 1. Experimental Setup & Isolation Protocol
+
+- **Model / Backend**: `deepseek-v4.1-flash` (`reasoning_effort=none`)
+- **Strict Split**: Dev = `conv-42, conv-44` (418 QA, 1236 extracted memories) | Local Sealed Holdout = `conv-47, conv-50` (394 QA, 1238 extracted memories)
+- **Matched Outer-Loop Budget**: `8` mutations from `MUTATION_CATALOG` evaluated on Dev only; Sealed Holdout scored once after freezing every configuration.
+- **Runtime & Token Usage**: wall time `524.43s` (workers=`24`), live API calls=`3111`, cache hits=`12975`, total tokens=`1381506` (prompt=`1129919`, completion=`251587`).
+
+## 2. M0–M5 Controlled Ablation (Dev vs. Sealed Holdout)
+
+| Condition | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Segments $N$ | Paired Δ vs M1 (95% Bootstrap CI) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `M0_no_memory` | 0.0806 | 0.0324 | +0.0482 | 0.00 | -0.3428 [-0.3849, -0.3025] |
+| `M1_baseline_bm25` | 0.3700 | 0.3752 | -0.0052 | 5.00 | reference (0.0000) |
+| `M2_long_chain_raw` | 0.3379 | 0.3659 | -0.0281 | 15.00 | -0.0093 [-0.0388, +0.0198] |
+| `M3_memory_forum` | 0.3778 | 0.4041 | -0.0263 | 8.00 | +0.0289 [+0.0058, +0.0509] |
+| `M4_cosmo_split_merge` | 0.3876 | 0.3833 | +0.0043 | 6.00 | +0.0081 [-0.0137, +0.0340] |
+| `M5_forum_cosmo` | 0.3614 | 0.3833 | -0.0219 | 6.00 | +0.0081 [-0.0137, +0.0340] |
+
+![M0-M5 Ablation](results/m0_m5_ablation.png)
+
+### Per-Category Sealed Token-F1 Breakdown
+
+| Condition | Single-hop | Temporal | Multi-hop | Open-domain | Adversarial |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `M0_no_memory` | 0.0270 | 0.0055 | 0.0663 | 0.0451 | 0.0232 |
+| `M1_baseline_bm25` | 0.1925 | 0.4795 | 0.0814 | 0.5236 | 0.1805 |
+| `M2_long_chain_raw` | 0.2242 | 0.4601 | 0.2906 | 0.4855 | 0.1604 |
+| `M3_memory_forum` | 0.2024 | 0.5153 | 0.2673 | 0.5305 | 0.2228 |
+| `M4_cosmo_split_merge` | 0.1850 | 0.4909 | 0.2446 | 0.5269 | 0.1689 |
+| `M5_forum_cosmo` | 0.1850 | 0.4909 | 0.2446 | 0.5269 | 0.1689 |
+
+## 3. Matched-Budget RSI Outer-Loop Comparison
+
+| Policy | Final Selected Condition | Dev F1 | Sealed F1 | Gap (Dev − Sealed) |
+| --- | --- | ---: | ---: | ---: |
+| `independent` | `M1_baseline_bm25+top_k_10` | 0.3925 | 0.4041 | -0.0116 |
+| `iterative_no_forum` | `M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10` | 0.3866 | 0.3950 | -0.0084 |
+| `iterative_forum` | `M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10` | 0.3866 | 0.3950 | -0.0084 |
+
+- **Iterative-Forum Ledger Stats**: `self_citations=1954`, `outcome_events=1954`, `tracked_memories=678`, `collapsed_memories=10`.
+
+![RSI Generalization](results/rsi_generalization.png)
+
+### Outer-Loop Proposal History
+
+| Step | Mutation | Independent Dev F1 | Iterative (No Forum) Dev F1 (Kept) | Iterative (Forum ON) Dev F1 (Kept) |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | `enable_forum` | 0.3700 | 0.3700 (N) | 0.3656 (N) |
+| 2 | `enable_cosmo` | 0.3734 | 0.3734 (Y) | 0.3734 (Y) |
+| 3 | `long_chain_expand` | 0.3379 | 0.3201 (N) | 0.3201 (N) |
+| 4 | `tight_segments_4` | 0.3569 | 0.3684 (N) | 0.3684 (N) |
+| 5 | `merge_loose_040` | 0.3700 | 0.3773 (Y) | 0.3773 (Y) |
+| 6 | `merge_strict_070` | 0.3700 | 0.3734 (N) | 0.3734 (N) |
+| 7 | `top_k_10` | 0.3925 | 0.3866 (Y) | 0.3866 (Y) |
+| 8 | `disable_forum` | 0.3700 | 0.3866 (N) | 0.3866 (N) |
+
+## 4. Qualitative Failure & Contrast Traces (Sealed Split)
+
+### `long_chain_distraction_repaired_by_cosmo` (QA #241, category `2`)
+- **Question**: When did Calvin and Frank Ocean start collaborating?
+- **Gold Answer**: `August 2022`
+- **`M2_long_chain_raw`**: pred=`By late May 2023 (touring together 'last week' as of 2023-05-31; tour already referenced on 2023-04-20).` | F1=`0.0` | segments=`15`
+- **`M5_forum_cosmo`**: pred=`August 2022` | F1=`1.0` | segments=`6`
+
+### `cosmo_segment_budget_info_loss` (QA #262, category `4`)
+- **Question**: Which band was Dave's favorite at the music festival in April 2023?
+- **Gold Answer**: `Aerosmith`
+- **`M1_baseline_bm25`**: pred=`Aerosmith` | F1=`1.0` | segments=`5`
+- **`M4_cosmo_split_merge`**: pred=`Insufficient evidence` | F1=`0.0` | segments=`6`
+
+### `m5_sealed_residual_error` (QA #0, category `3`)
+- **Question**: What are John's suspected health problems?
+- **Gold Answer**: `Obesity`
+- **`M5_forum_cosmo`**: pred=`Not mentioned in evidence` | F1=`0.0` | segments=`6`
+
+## 5. Reproduction Commands
+
+```bash
+# Offline deterministic verification (zero API cost)
+python3 -m unittest discover -s cosmo_memory_a5/tests -p "test_*.py" -v
+python3 -m cosmo_memory_a5.rsi_runner --mock --max-qa 20
+
+# Live DeepSeek reproduction (reads DEEPSEEK_API_KEY / CODEGOAI_DEEPSEEK_API_KEY from env or local .env)
+python3 -m cosmo_memory_a5.rsi_runner --backend deepseek --workers 16 --details --out cosmo_memory_a5/results/deepseek_summary.json
+python3 -m cosmo_memory_a5.plot_results --summary cosmo_memory_a5/results/deepseek_summary.json --out-dir cosmo_memory_a5/results
+python3 -m cosmo_memory_a5.write_report --summary cosmo_memory_a5/results/deepseek_summary.json --out cosmo_memory_a5/RESULTS.md
+```

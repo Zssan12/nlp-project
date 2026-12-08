@@ -1,5 +1,9 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
 tmp/
 extract_cache/
+llm_cache/
+*.log
+
