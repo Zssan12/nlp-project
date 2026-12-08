@@ -191,13 +191,104 @@ def plot_rsi_generalization(summary: dict, out_path: Path) -> None:
     plt.close(fig)
 
 
+def plot_m5_budget_pareto(summary: dict, out_path: Path) -> None:
+    sweep = summary.get("m5_budget_sweep", [])
+    if not sweep:
+        return
+    matrix = summary["matrix_m0_m5"]
+    budgets = sorted({int(r["budget_n"]) for r in sweep})
+    by_var = {
+        v: {int(r["budget_n"]): r for r in sweep if r["variant"] == v}
+        for v in ("baseline", "forum_opt")
+    }
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 4.8), constrained_layout=True)
+
+    # Left: Budget N vs Dev & Sealed F1 Pareto curve
+    for var, label_prefix, c_dev, c_seal, marker in [
+        ("baseline", "M5 Baseline (merge=0.55)", "#94a3b8", "#475569", "o"),
+        ("forum_opt", "M5 Forum-Aware Opt (merge=0.40, protected)", "#6366f1", "#10b981", "D"),
+    ]:
+        xs = [n for n in budgets if n in by_var[var]]
+        if not xs:
+            continue
+        dev_y = [by_var[var][n]["dev_f1"] for n in xs]
+        seal_y = [by_var[var][n]["sealed_f1"] for n in xs]
+        ax1.plot(xs, dev_y, linestyle="--", marker=marker, color=c_dev, alpha=0.85, label=f"{label_prefix} Dev")
+        ax1.plot(xs, seal_y, linestyle="-", linewidth=2.3, marker=marker, color=c_seal, label=f"{label_prefix} Sealed")
+        if var == "forum_opt":
+            base_map = by_var.get("baseline", {})
+            for x_val, d_val, s_val in zip(xs, dev_y, seal_y):
+                base_s = base_map.get(x_val, {}).get("sealed_f1", 0.0)
+                offset_y = -20 if base_s > s_val else 8
+                ax1.annotate(
+                    f"{s_val:.3f}\n(Δ={d_val - s_val:+.3f})",
+                    (x_val, s_val),
+                    textcoords="offset points",
+                    xytext=(0, offset_y),
+                    ha="center",
+                    fontsize=7.5,
+                    color="#065f46",
+                    fontweight="bold",
+                )
+
+    m1_s = matrix["M1_baseline_bm25"]["sealed_f1"]
+    m2_s = matrix["M2_long_chain_raw"]["sealed_f1"]
+    m3_s = matrix["M3_memory_forum"]["sealed_f1"]
+    ax1.axhline(m3_s, linestyle=":", color="#f59e0b", linewidth=1.6, label=f"M3 Forum N=8 Sealed ({m3_s:.3f})")
+    ax1.axhline(m1_s, linestyle="-.", color="#64748b", linewidth=1.2, label=f"M1 BM25 N=5 Sealed ({m1_s:.3f})")
+    ax1.axhline(m2_s, linestyle=":", color="#ef4444", linewidth=1.3, label=f"M2 LongRaw N=15 Sealed ({m2_s:.3f})")
+
+    all_y = [r["dev_f1"] for r in sweep] + [r["sealed_f1"] for r in sweep] + [m1_s, m2_s, m3_s]
+    ax1.set_xticks(budgets)
+    ax1.set_xlabel("Segment Budget N (max_items = cosmo_max_segments)", fontsize=10)
+    ax1.set_ylabel("Token-level F1", fontsize=10)
+    ax1.set_ylim(max(0.0, min(all_y) - 0.025), min(1.0, max(all_y) + 0.045))
+    ax1.set_title("M5 Segment Budget Pareto Tradeoff (Dev vs Sealed)", fontsize=10.5, fontweight="bold")
+    ax1.grid(True, linestyle="--", alpha=0.35)
+    ax1.legend(loc="lower right", fontsize=7.5, frameon=True)
+
+    # Right: Sealed per-category F1 across budgets for Forum-Aware M5 Opt
+    opt_xs = [n for n in budgets if n in by_var["forum_opt"]]
+    cat_styles = [
+        ("temporal", "Temporal", "#3b82f6", "o"),
+        ("open_domain", "Open-domain", "#10b981", "s"),
+        ("multi_hop", "Multi-hop", "#f59e0b", "^"),
+        ("adversarial", "Adversarial", "#ef4444", "D"),
+        ("single_hop", "Single-hop", "#8b5cf6", "v"),
+    ]
+    cat_vals_all = []
+    for cat_key, cat_label, color, marker in cat_styles:
+        ys = [by_var["forum_opt"][n].get("sealed_by_category", {}).get(cat_key, 0.0) for n in opt_xs]
+        cat_vals_all.extend(ys)
+        ax2.plot(opt_xs, ys, marker=marker, linewidth=2.0, color=color, label=cat_label)
+
+    ax2.set_xticks(opt_xs)
+    ax2.set_xlabel("Segment Budget N (Forum-Aware M5 Opt)", fontsize=10)
+    ax2.set_ylabel("Sealed Token-level F1", fontsize=10)
+    if cat_vals_all:
+        ax2.set_ylim(max(0.0, min(cat_vals_all) - 0.04), min(1.0, max(cat_vals_all) + 0.06))
+    ax2.set_title("Forum-Aware M5 Sealed Breakdown by Question Category", fontsize=10.5, fontweight="bold")
+    ax2.grid(True, linestyle="--", alpha=0.35)
+    ax2.legend(loc="best", fontsize=8, ncol=2, frameon=True)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=FIGURE_DPI)
+    plt.close(fig)
+
+
 def generate_all_charts(summary_path: Path, out_dir: Path) -> list[Path]:
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     p1 = out_dir / "m0_m5_ablation.png"
     p2 = out_dir / "rsi_generalization.png"
     plot_m0_m5(summary, p1)
     plot_rsi_generalization(summary, p2)
-    return [p1, p2]
+    paths = [p1, p2]
+    if summary.get("m5_budget_sweep"):
+        p3 = out_dir / "m5_budget_pareto.png"
+        plot_m5_budget_pareto(summary, p3)
+        paths.append(p3)
+    return paths
 
 
 def main() -> None:

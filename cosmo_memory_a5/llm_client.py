@@ -23,7 +23,8 @@ DEFAULT_MODEL = "deepseek-v4.1-flash"
 DEFAULT_REASONING_EFFORT = "none"
 DEFAULT_ENV_FILE = Path.home() / ".cc-connect-maomao" / "secrets" / "deep.env"
 DEFAULT_CACHE_PATH = Path(__file__).resolve().parent / "llm_cache" / "deepseek_cache.sqlite"
-DEFAULT_MAX_RETRIES = 4
+# 来源：实测并发扫参偶发 429 RateLimitError，6 次指数退避足够恢复且不阻塞
+DEFAULT_MAX_RETRIES = 6
 # 来源：显式约束 HTTP 读写超时（connect=15s, read=60s），避免底层 SDK 默认长超时挂死半开连接
 DEFAULT_CONNECT_TIMEOUT_S = 15.0
 DEFAULT_READ_TIMEOUT_S = 60.0
@@ -219,7 +220,7 @@ class CachedDeepSeekClient:
                 with self._lock:
                     self.stats.errors += 1
                 if attempt + 1 < self.max_retries:
-                    time.sleep(min(8.0, 1.5 * (2**attempt)))
+                    time.sleep(min(20.0, 1.5 * (2**attempt)))
 
         raise RuntimeError(f"DeepSeek request failed after {self.max_retries} attempts: {type(last_err).__name__}")
 

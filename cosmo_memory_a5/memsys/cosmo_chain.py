@@ -25,6 +25,8 @@ DEFAULT_MAX_SEGMENTS = 6
 DEFAULT_MERGE_JACCARD = 0.55
 # 来源：SPEC（CoSMo §4.1 桥接补全最大新增段数，避免退化为长链）
 DEFAULT_MAX_SPLIT_ADDS = 2
+# 来源：forum_gate.py:18（沿用新条初始赞数 SELF_UPS=1，用于识别已获外部正向验证的记忆）
+DEFAULT_SELF_UPS = 1
 
 
 @dataclass
@@ -34,6 +36,33 @@ class CosmoConfig:
     max_split_adds: int = DEFAULT_MAX_SPLIT_ADDS
     enable_merge: bool = True
     enable_split: bool = True
+    forum_aware: bool = False
+    protect_top_relevance: int = 0
+
+
+def _segment_priority(seg: dict) -> tuple[int, float, int]:
+    """Higher-priority key (smaller tuple = stronger) for forum-aware primary selection."""
+    forum = seg.get("_forum") or {}
+    ups = int(forum.get("ups", DEFAULT_SELF_UPS))
+    downs = int(forum.get("downs", 0))
+    wilson = float(forum.get("wilson", 0.0))
+    is_verified_positive = 0 if (ups > DEFAULT_SELF_UPS and ups > downs) else 1
+    bm25_rank = int(seg.get("_bm25_rank", 9999))
+    return (is_verified_positive, -wilson, bm25_rank)
+
+
+def _is_protected_segment(seg: dict, protect_top_relevance: int) -> bool:
+    """Return True if segment has verified positive forum support or top BM25 anchor status."""
+    forum = seg.get("_forum") or {}
+    if forum.get("collapsed"):
+        return False
+    ups = int(forum.get("ups", DEFAULT_SELF_UPS))
+    downs = int(forum.get("downs", 0))
+    if ups > DEFAULT_SELF_UPS and ups > downs:
+        return True
+    if protect_top_relevance > 0 and "_bm25_rank" in seg:
+        return int(seg["_bm25_rank"]) < protect_top_relevance
+    return False
 
 
 def _content_tokens(text: str) -> set[str]:
@@ -46,8 +75,10 @@ def _jaccard(a: set[str], b: set[str]) -> float:
     return len(a & b) / len(a | b)
 
 
-def _merge_two(primary: dict, redundant: dict) -> dict:
+def _merge_two(primary: dict, redundant: dict, forum_aware: bool = False) -> dict:
     """Merge redundant segment into primary while preserving distinct metadata."""
+    if forum_aware and _segment_priority(redundant) < _segment_priority(primary):
+        primary, redundant = redundant, primary
     merged = dict(primary)
     p_text = primary.get("content", "").strip()
     r_text = redundant.get("content", "").strip()
@@ -65,6 +96,11 @@ def _merge_two(primary: dict, redundant: dict) -> dict:
     merged["keywords"] = list(dict.fromkeys([*primary.get("keywords", []), *redundant.get("keywords", [])]))
     if not merged.get("timestamp") and redundant.get("timestamp"):
         merged["timestamp"] = redundant["timestamp"]
+    if "_bm25_rank" in primary or "_bm25_rank" in redundant:
+        merged["_bm25_rank"] = min(
+            int(primary.get("_bm25_rank", 9999)),
+            int(redundant.get("_bm25_rank", 9999)),
+        )
     merged["_merged_from"] = merged.get("_merged_from", 1) + 1
     return merged
 
@@ -104,7 +140,7 @@ def split_and_merge_chain(
                     matched_idx = idx
                     break
             if matched_idx is not None:
-                compact[matched_idx] = _merge_two(compact[matched_idx], seg)
+                compact[matched_idx] = _merge_two(compact[matched_idx], seg, forum_aware=cfg.forum_aware)
                 compact_tokens[matched_idx] = _content_tokens(compact[matched_idx].get("content", ""))
                 merged_count += 1
             else:
@@ -128,12 +164,30 @@ def split_and_merge_chain(
                     split_added += 1
                     break
 
-    # Phase 3: Enforce segment budget N <= max_segments
-    chain = chain[: cfg.max_segments]
+    # Phase 3: Enforce segment budget N <= max_segments (protecting high-score & anchor memories when enabled)
+    protected_kept = 0
+    if (cfg.forum_aware or cfg.protect_top_relevance > 0) and len(chain) > cfg.max_segments:
+        protected_idx = [
+            i for i, seg in enumerate(chain) if _is_protected_segment(seg, cfg.protect_top_relevance)
+        ]
+        chosen_idx = set(protected_idx[: cfg.max_segments])
+        for i in range(len(chain)):
+            if len(chosen_idx) >= cfg.max_segments:
+                break
+            chosen_idx.add(i)
+        protected_kept = len(protected_idx[: cfg.max_segments])
+        chain = [chain[i] for i in sorted(chosen_idx)]
+    else:
+        chain = chain[: cfg.max_segments]
+        if cfg.forum_aware or cfg.protect_top_relevance > 0:
+            protected_kept = sum(
+                1 for seg in chain if _is_protected_segment(seg, cfg.protect_top_relevance)
+            )
     stats = {
         "raw_segments": raw_count,
         "merged_count": merged_count,
         "split_added": split_added,
+        "protected_kept": protected_kept,
         "final_segments": len(chain),
     }
     return chain, stats

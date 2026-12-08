@@ -36,6 +36,9 @@ class MemorySystemConfig:
     cosmo_max_segments: int = COSMO_MAX_SEGMENTS
     # 来源：SPEC（cosmo_chain.py 默认冗余合并阈值 0.55）
     cosmo_merge_jaccard: float = 0.55
+    forum_aware_cosmo: bool = False
+    protect_top_relevance: int = 0
+    forum_protect_top_k: int = 0
     answer_mode: str = "standard"
 
 
@@ -143,9 +146,14 @@ class MemorySystem:
         if not hits:
             self.traces.append({"question": question, "segments": 0, "cited_ids": []})
             return "unknown"
+        hits = [{**m, "_bm25_rank": idx} for idx, m in enumerate(hits)]
 
         if self.config.use_forum:
-            hits = self.forum.rerank(hits, drop_collapsed=self.config.drop_collapsed)
+            hits = self.forum.rerank(
+                hits,
+                drop_collapsed=self.config.drop_collapsed,
+                protect_top_k=self.config.forum_protect_top_k,
+            )
             for mem in hits:
                 self.forum.record_self_citation(mem, question)
 
@@ -154,6 +162,8 @@ class MemorySystem:
             cosmo_cfg = CosmoConfig(
                 max_segments=self.config.cosmo_max_segments,
                 merge_jaccard=self.config.cosmo_merge_jaccard,
+                forum_aware=self.config.forum_aware_cosmo,
+                protect_top_relevance=self.config.protect_top_relevance,
             )
             hits, cosmo_stats = split_and_merge_chain(question, hits, self.index, cosmo_cfg)
 

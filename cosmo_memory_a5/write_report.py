@@ -105,8 +105,31 @@ def render_report(summary: dict) -> str:
         fv = f"{f_h[idx]['dev_f1']:.4f} ({'Y' if f_h[idx]['kept'] else 'N'})" if idx < len(f_h) else "—"
         lines.append(f"| {idx + 1} | `{m}` | {iv} | {nfv} | {fv} |")
 
+    sweep = summary.get("m5_budget_sweep", [])
+    if sweep:
+        lines.extend(
+            [
+                "",
+                "## 4. M5 Relaxed Segment Budget & Forum-Aware Protection Sweep",
+                "",
+                "| Variant | Budget $N$ | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Seg (Sealed) | Multi-hop | Temporal | Adversarial |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for row in sweep:
+            cats = row.get("sealed_by_category", {})
+            lines.append(
+                f"| `{row['condition']}` | {row['budget_n']} | {row['dev_f1']:.4f} | {row['sealed_f1']:.4f} | "
+                f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments_sealed']:.2f} | "
+                f"{cats.get('multi_hop', 0.0):.4f} | {cats.get('temporal', 0.0):.4f} | {cats.get('adversarial', 0.0):.4f} |"
+            )
+        lines.extend(["", "![M5 Budget Pareto](results/m5_budget_pareto.png)", ""])
+
+    trace_sec = "5" if sweep else "4"
+    repro_sec = "6" if sweep else "5"
+
     if traces:
-        lines.extend(["", "## 4. Qualitative Failure & Contrast Traces (Sealed Split)", ""])
+        lines.extend(["", f"## {trace_sec}. Qualitative Failure & Contrast Traces (Sealed Split)", ""])
         for tr in traces:
             lines.append(f"### `{tr['type']}` (QA #{tr['qa_index']}, category `{tr['category']}`)")
             lines.append(f"- **Question**: {tr['question']}")
@@ -119,15 +142,15 @@ def render_report(summary: dict) -> str:
 
     lines.extend(
         [
-            "## 5. Reproduction Commands",
+            f"## {repro_sec}. Reproduction Commands",
             "",
             "```bash",
             "# Offline deterministic verification (zero API cost)",
             "python3 -m unittest discover -s cosmo_memory_a5/tests -p \"test_*.py\" -v",
-            "python3 -m cosmo_memory_a5.rsi_runner --mock --max-qa 20",
+            "python3 -m cosmo_memory_a5.rsi_runner --mock --max-qa 20 --sweep-m5",
             "",
             "# Live DeepSeek reproduction (reads DEEPSEEK_API_KEY / CODEGOAI_DEEPSEEK_API_KEY from env or local .env)",
-            "python3 -m cosmo_memory_a5.rsi_runner --backend deepseek --workers 16 --details --out cosmo_memory_a5/results/deepseek_summary.json",
+            "python3 -m cosmo_memory_a5.rsi_runner --backend deepseek --workers 24 --details --sweep-m5 --out cosmo_memory_a5/results/deepseek_summary.json",
             "python3 -m cosmo_memory_a5.plot_results --summary cosmo_memory_a5/results/deepseek_summary.json --out-dir cosmo_memory_a5/results",
             "python3 -m cosmo_memory_a5.write_report --summary cosmo_memory_a5/results/deepseek_summary.json --out cosmo_memory_a5/RESULTS.md",
             "```",

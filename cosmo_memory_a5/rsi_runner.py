@@ -39,6 +39,11 @@ DEFAULT_WORKERS = 12
 DEFAULT_BOOTSTRAP_SAMPLES = 1000
 # 来源：cosmo_chain.py:20 & 123（用于精确构建跨 QA 依赖集的锚点检索上限）
 ANCHOR_SEARCH_TOP_K = 2
+# 来源：交接优化方案（扫描 M5 宽松段数预算 6/8/10/12，候选池 top_k=12，保护前 2 个高相关 BM25 锚点）
+M5_SWEEP_BUDGETS = (6, 8, 10, 12)
+M5_SWEEP_TOP_K = 12
+M5_PROTECT_TOP_K = 2
+M5_OPT_MERGE_JACCARD = 0.40
 
 MUTATION_CATALOG: dict[str, dict] = {
     "enable_forum": {"use_forum": True, "drop_collapsed": True},
@@ -132,9 +137,14 @@ def _prepare_qa_context(ms: MemorySystem, question: str) -> tuple[str, list[str]
     hits = ms.index.search(question, top_k=ms.config.top_k) if ms.index else []
     if not hits:
         return "", [], None, True
+    hits = [{**m, "_bm25_rank": idx} for idx, m in enumerate(hits)]
 
     if ms.config.use_forum:
-        hits = ms.forum.rerank(hits, drop_collapsed=ms.config.drop_collapsed)
+        hits = ms.forum.rerank(
+            hits,
+            drop_collapsed=ms.config.drop_collapsed,
+            protect_top_k=ms.config.forum_protect_top_k,
+        )
         for mem in hits:
             ms.forum.record_self_citation(mem, question)
 
@@ -143,6 +153,8 @@ def _prepare_qa_context(ms: MemorySystem, question: str) -> tuple[str, list[str]
         cosmo_cfg = CosmoConfig(
             max_segments=ms.config.cosmo_max_segments,
             merge_jaccard=ms.config.cosmo_merge_jaccard,
+            forum_aware=ms.config.forum_aware_cosmo,
+            protect_top_relevance=ms.config.protect_top_relevance,
         )
         hits, cosmo_stats = split_and_merge_chain(question, hits, ms.index, cosmo_cfg)
 
@@ -523,6 +535,119 @@ def _extract_failure_traces(sealed_records: dict[str, list[dict]]) -> list[dict]
     return traces
 
 
+def run_m5_budget_sweep(
+    dev_samples: list[dict],
+    sealed_samples: list[dict],
+    llm_call,
+    dev_memories: list[dict],
+    sealed_memories: list[dict],
+    budgets: tuple[int, ...] = M5_SWEEP_BUDGETS,
+    max_workers: int = 1,
+) -> list[dict]:
+    """Evaluate baseline M5 vs Forum-Aware Protected M5 across segment budgets N."""
+    jobs: list[tuple[str, int, MemorySystemConfig]] = []
+    for n_seg in budgets:
+        jobs.append(
+            (
+                "baseline",
+                n_seg,
+                MemorySystemConfig(
+                    condition_name=f"M5_baseline_N{n_seg}",
+                    memory_enabled=True,
+                    top_k=M5_SWEEP_TOP_K,
+                    max_items=n_seg,
+                    use_forum=True,
+                    drop_collapsed=True,
+                    use_cosmo=True,
+                    cosmo_max_segments=n_seg,
+                    cosmo_merge_jaccard=0.55,
+                    forum_aware_cosmo=False,
+                    protect_top_relevance=0,
+                    forum_protect_top_k=0,
+                    answer_mode="short_chain",
+                ),
+            )
+        )
+        jobs.append(
+            (
+                "forum_opt",
+                n_seg,
+                MemorySystemConfig(
+                    condition_name=f"M5_forum_opt_N{n_seg}",
+                    memory_enabled=True,
+                    top_k=M5_SWEEP_TOP_K,
+                    max_items=n_seg,
+                    use_forum=True,
+                    drop_collapsed=True,
+                    use_cosmo=True,
+                    cosmo_max_segments=n_seg,
+                    cosmo_merge_jaccard=M5_OPT_MERGE_JACCARD,
+                    forum_aware_cosmo=True,
+                    protect_top_relevance=M5_PROTECT_TOP_K,
+                    forum_protect_top_k=M5_PROTECT_TOP_K,
+                    answer_mode="short_chain",
+                ),
+            )
+        )
+
+    def _eval_pair(job: tuple[str, int, MemorySystemConfig]) -> tuple[str, int, dict]:
+        job_slots = min(4, len(jobs)) if max_workers > 1 else 1
+        per_job_workers = max(1, max_workers // job_slots)
+        variant, n_seg, cfg = job
+        t_j = time.perf_counter()
+        d_res = evaluate_condition(
+            cfg,
+            dev_samples,
+            llm_call,
+            shared_memories=dev_memories,
+            update_forum_outcomes=True,
+            max_workers=per_job_workers,
+        )
+        s_res = evaluate_condition(
+            cfg,
+            sealed_samples,
+            llm_call,
+            shared_memories=sealed_memories,
+            update_forum_outcomes=False,
+            max_workers=per_job_workers,
+        )
+        d_f1 = d_res["overall_f1"]
+        s_f1 = s_res["overall_f1"]
+        row = {
+            "variant": variant,
+            "condition": cfg.condition_name,
+            "budget_n": n_seg,
+            "dev_f1": round(d_f1, 4),
+            "sealed_f1": round(s_f1, 4),
+            "gap_dev_minus_sealed": round(overfitting_gap(d_f1, s_f1), 4),
+            "avg_segments_dev": round(d_res["avg_segments"], 2),
+            "avg_segments_sealed": round(s_res["avg_segments"], 2),
+            "sealed_by_category": {
+                k: round(v.get("f1", 0.0), 4)
+                for k, v in s_res.get("by_category", {}).items()
+            },
+        }
+        print(
+            f"[m5-sweep] {cfg.condition_name}: dev={row['dev_f1']:.4f}, "
+            f"sealed={row['sealed_f1']:.4f}, avg_seg={row['avg_segments_sealed']:.2f} "
+            f"({time.perf_counter() - t_j:.1f}s)",
+            file=sys.stderr,
+            flush=True,
+        )
+        return variant, n_seg, row
+
+    if max_workers > 1 and len(jobs) > 1:
+        rows_map: dict[tuple[str, int], dict] = {}
+        with ThreadPoolExecutor(max_workers=min(4, len(jobs))) as pool:
+            futs = [pool.submit(_eval_pair, job) for job in jobs]
+            for fut in as_completed(futs):
+                variant, n_seg, row = fut.result()
+                rows_map[(variant, n_seg)] = row
+        return [rows_map[(v, n)] for n in budgets for v in ("baseline", "forum_opt")]
+
+    return [_eval_pair(job)[2] for job in jobs]
+
+
 def run_rsi_comparison(
     dev_samples: list[dict],
     sealed_samples: list[dict],
@@ -531,6 +656,7 @@ def run_rsi_comparison(
     cache_dir: str | Path | None = None,
     max_workers: int = 1,
     collect_details: bool = False,
+    include_m5_sweep: bool = False,
 ) -> dict:
     """Run matched-budget Independent vs Iterative (Forum OFF vs ON) and freeze before Sealed eval."""
     starter = deepcopy(CONDITION_PRESETS["M1_baseline_bm25"])
@@ -690,6 +816,15 @@ def run_rsi_comparison(
         "iterative_no_forum_history": it_no_forum["history"],
         "iterative_forum_history": it_forum["history"],
     }
+    if include_m5_sweep:
+        out["m5_budget_sweep"] = run_m5_budget_sweep(
+            dev_samples,
+            sealed_samples,
+            llm_call,
+            dev_memories=dev_memories,
+            sealed_memories=sealed_memories,
+            max_workers=max_workers,
+        )
     if collect_details:
         m1_scores = [r["f1"] for r in sealed_records_map.get("M1_baseline_bm25", [])]
         bootstrap_vs_m1 = {
@@ -728,6 +863,7 @@ def main() -> None:
     parser.add_argument("--cache-dir", type=str, default="", help="Incremental extraction cache directory")
     parser.add_argument("--out", type=str, default="", help="Optional JSON summary output path")
     parser.add_argument("--details", action="store_true", help="Include per-category breakdown, CIs, and failure traces")
+    parser.add_argument("--sweep-m5", action="store_true", help="Run M5 relaxed budget (6/8/10/12) & forum-aware sweep")
     args = parser.parse_args()
 
     backend = args.backend or ("mock" if args.mock else "")
@@ -765,6 +901,7 @@ def main() -> None:
         cache_dir=cache_dir or None,
         max_workers=workers,
         collect_details=args.details or (backend == "deepseek"),
+        include_m5_sweep=args.sweep_m5,
     )
     if client_obj is not None:
         summary.setdefault("meta", {})

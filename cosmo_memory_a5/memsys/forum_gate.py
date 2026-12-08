@@ -74,18 +74,41 @@ class MemoryForumLedger:
         u, d = self.counts(cid)
         return (u - d) < MIN_SCORE
 
-    def rank_key(self, mem: dict, relevance_rank: int) -> tuple[bool, float, int]:
-        """Sort non-collapsed items first, then higher Wilson confidence, preserving relevance order."""
+    def rank_key(
+        self,
+        mem: dict,
+        relevance_rank: int,
+        protect_top_k: int = 0,
+    ) -> tuple[bool, int, float, int]:
+        """Sort non-collapsed items first, protecting top BM25 anchors from single-miss demotion."""
         cid = memory_id(mem)
         u, d = self.counts(cid)
-        return (self.is_collapsed(cid), -wilson_confidence(u, d), relevance_rank)
+        collapsed = self.is_collapsed(cid)
+        bm25_rank = mem.get("_bm25_rank", relevance_rank)
+        # 来源：经验保护策略——若开启 protect_top_k，未折叠的高相关首条(bm25_rank < protect_top_k)
+        # 在仅受少量误伤(净分 >= -1 且 downs <= 2)时保底不被未验证低相关条挤出预算，而明显正向高分条(u > SELF_UPS 且 u > d)仍优先
+        if protect_top_k > 0 and not collapsed:
+            if u > SELF_UPS and u > d:
+                tier = 0
+            elif bm25_rank < protect_top_k and (u - d) >= 0:
+                tier = 1
+            else:
+                tier = 2
+        else:
+            tier = 0
+        return (collapsed, tier, -wilson_confidence(u, d), relevance_rank)
 
-    def rerank(self, memories: list[dict], drop_collapsed: bool = False) -> list[dict]:
+    def rerank(
+        self,
+        memories: list[dict],
+        drop_collapsed: bool = False,
+        protect_top_k: int = 0,
+    ) -> list[dict]:
         """Rerank retrieved memories by Memory Forum Wilson confidence."""
-        indexed = [(self.rank_key(m, idx), m) for idx, m in enumerate(memories)]
+        indexed = [(self.rank_key(m, idx, protect_top_k=protect_top_k), m) for idx, m in enumerate(memories)]
         indexed.sort(key=lambda pair: pair[0])
         out = []
-        for (collapsed_flag, _neg_conf, _idx), mem in indexed:
+        for (collapsed_flag, _tier, _neg_conf, _idx), mem in indexed:
             if drop_collapsed and collapsed_flag:
                 continue
             item = dict(mem)
@@ -95,6 +118,7 @@ class MemoryForumLedger:
                 "id": cid,
                 "ups": u,
                 "downs": d,
+                "net_score": u - d,
                 "wilson": round(wilson_confidence(u, d), 4),
                 "collapsed": collapsed_flag,
             }

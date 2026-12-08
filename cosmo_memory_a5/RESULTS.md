@@ -5,7 +5,7 @@
 - **Model / Backend**: `deepseek-v4.1-flash` (`reasoning_effort=none`)
 - **Strict Split**: Dev = `conv-42, conv-44` (418 QA, 1236 extracted memories) | Local Sealed Holdout = `conv-47, conv-50` (394 QA, 1238 extracted memories)
 - **Matched Outer-Loop Budget**: `8` mutations from `MUTATION_CATALOG` evaluated on Dev only; Sealed Holdout scored once after freezing every configuration.
-- **Runtime & Token Usage**: wall time `524.43s` (workers=`24`), live API calls=`3111`, cache hits=`12975`, total tokens=`1381506` (prompt=`1129919`, completion=`251587`).
+- **Runtime & Token Usage**: wall time `23.97s` (workers=`16`), live API calls=`0`, cache hits=`22582`, total tokens=`0` (prompt=`0`, completion=`0`).
 
 ## 2. M0–M5 Controlled Ablation (Dev vs. Sealed Holdout)
 
@@ -56,7 +56,23 @@
 | 7 | `top_k_10` | 0.3925 | 0.3866 (Y) | 0.3866 (Y) |
 | 8 | `disable_forum` | 0.3700 | 0.3866 (N) | 0.3866 (N) |
 
-## 4. Qualitative Failure & Contrast Traces (Sealed Split)
+## 4. M5 Relaxed Segment Budget & Forum-Aware Protection Sweep
+
+| Variant | Budget $N$ | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Seg (Sealed) | Multi-hop | Temporal | Adversarial |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `M5_baseline_N6` | 6 | 0.3399 | 0.3833 | -0.0434 | 6.00 | 0.2446 | 0.4909 | 0.1689 |
+| `M5_forum_opt_N6` | 6 | 0.3721 | 0.4061 | -0.0340 | 6.00 | 0.2433 | 0.5204 | 0.1959 |
+| `M5_baseline_N8` | 8 | 0.3704 | 0.4136 | -0.0432 | 7.99 | 0.2571 | 0.5277 | 0.2087 |
+| `M5_forum_opt_N8` | 8 | 0.4046 | 0.4144 | -0.0098 | 7.98 | 0.2571 | 0.5333 | 0.2067 |
+| `M5_baseline_N10` | 10 | 0.4002 | 0.4271 | -0.0268 | 9.98 | 0.2059 | 0.5559 | 0.2407 |
+| `M5_forum_opt_N10` | 10 | 0.4116 | 0.4338 | -0.0222 | 9.85 | 0.2493 | 0.5651 | 0.2061 |
+| `M5_baseline_N12` | 12 | 0.4211 | 0.4364 | -0.0153 | 11.86 | 0.2337 | 0.5600 | 0.2211 |
+| `M5_forum_opt_N12` | 12 | 0.4107 | 0.4267 | -0.0160 | 11.23 | 0.2337 | 0.5625 | 0.1892 |
+
+![M5 Budget Pareto](results/m5_budget_pareto.png)
+
+
+## 5. Qualitative Failure & Contrast Traces (Sealed Split)
 
 ### `long_chain_distraction_repaired_by_cosmo` (QA #241, category `2`)
 - **Question**: When did Calvin and Frank Ocean start collaborating?
@@ -75,15 +91,15 @@
 - **Gold Answer**: `Obesity`
 - **`M5_forum_cosmo`**: pred=`Not mentioned in evidence` | F1=`0.0` | segments=`6`
 
-## 5. Reproduction Commands
+## 6. Reproduction Commands
 
 ```bash
 # Offline deterministic verification (zero API cost)
 python3 -m unittest discover -s cosmo_memory_a5/tests -p "test_*.py" -v
-python3 -m cosmo_memory_a5.rsi_runner --mock --max-qa 20
+python3 -m cosmo_memory_a5.rsi_runner --mock --max-qa 20 --sweep-m5
 
 # Live DeepSeek reproduction (reads DEEPSEEK_API_KEY / CODEGOAI_DEEPSEEK_API_KEY from env or local .env)
-python3 -m cosmo_memory_a5.rsi_runner --backend deepseek --workers 16 --details --out cosmo_memory_a5/results/deepseek_summary.json
+python3 -m cosmo_memory_a5.rsi_runner --backend deepseek --workers 24 --details --sweep-m5 --out cosmo_memory_a5/results/deepseek_summary.json
 python3 -m cosmo_memory_a5.plot_results --summary cosmo_memory_a5/results/deepseek_summary.json --out-dir cosmo_memory_a5/results
 python3 -m cosmo_memory_a5.write_report --summary cosmo_memory_a5/results/deepseek_summary.json --out cosmo_memory_a5/RESULTS.md
 ```

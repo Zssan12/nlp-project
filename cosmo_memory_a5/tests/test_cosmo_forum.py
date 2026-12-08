@@ -111,6 +111,40 @@ class CosmoForumTests(unittest.TestCase):
         self.assertEqual(seq["avg_segments"], par["avg_segments"])
         self.assertEqual(seq["records"], par["records"])
 
+    def test_forum_aware_cosmo_protects_high_score_and_top_bm25_anchors(self):
+        ledger = MemoryForumLedger()
+        m_top = {"session_id": "s1", "content": "Dave loves Aerosmith at the Boston music festival.", "_bm25_rank": 0}
+        m_verified = {"session_id": "s2", "content": "Dave visited Boston in March 2023.", "_bm25_rank": 3}
+        m_noise1 = {"session_id": "s3", "content": "Calvin went to a festival in Tokyo.", "_bm25_rank": 1}
+        m_noise2 = {"session_id": "s4", "content": "Calvin played guitar on Friday.", "_bm25_rank": 2}
+        # One noisy -1 on m_top (ups=1, downs=1) and +2 on m_verified
+        ledger.record_outcome(memory_id(m_top), -1)
+        ledger.record_outcome(memory_id(m_verified), 1)
+        ledger.record_outcome(memory_id(m_verified), 1)
+
+        # With protect_top_k=1, m_top stays ahead of unverified noise despite one -1 vote
+        reranked = ledger.rerank([m_top, m_noise1, m_noise2, m_verified], drop_collapsed=True, protect_top_k=1)
+        self.assertEqual(reranked[0]["content"], m_verified["content"])
+        self.assertEqual(reranked[1]["content"], m_top["content"])
+
+        # Under tight max_segments=2, forum-aware CoSMo protects both verified and top BM25 anchor
+        chain, stats = split_and_merge_chain(
+            "What band did Dave like?",
+            [m_noise1, m_noise2, m_verified, m_top]
+            if False
+            else [
+                {**m_noise1, "_forum": {"ups": 1, "downs": 0, "wilson": 0.38, "collapsed": False}},
+                {**m_noise2, "_forum": {"ups": 1, "downs": 0, "wilson": 0.38, "collapsed": False}},
+                {**m_verified, "_forum": {"ups": 3, "downs": 0, "wilson": 0.65, "collapsed": False}},
+                {**m_top, "_forum": {"ups": 1, "downs": 1, "wilson": 0.25, "collapsed": False}},
+            ],
+            index=None,
+            config=CosmoConfig(max_segments=2, forum_aware=True, protect_top_relevance=1),
+        )
+        kept_contents = {m["content"] for m in chain}
+        self.assertEqual(stats["protected_kept"], 2)
+        self.assertEqual(kept_contents, {m_verified["content"], m_top["content"]})
+
 
 if __name__ == "__main__":
     unittest.main()
