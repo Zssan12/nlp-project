@@ -1,0 +1,2147 @@
+{
+  "question": "Under a sealed evaluation, does iterative revision that keeps successful dev changes transfer better than independent one-edit attempts at the same budget?",
+  "task": "support-intent classification with a visible channel-tag shortcut",
+  "primary_metric": "macro_f1",
+  "budget_proposals_per_condition": 8,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "starter": {
+    "dev": 0.28542170439523423,
+    "heldout": 0.3710799334829657,
+    "shift": 0.3373246946957404,
+    "gap_dev_minus_heldout": -0.08565822908773146
+  },
+  "reference": {
+    "dev": 0.8206246273106738,
+    "heldout": 0.8527414272993509,
+    "shift": 0.8622812984410019,
+    "gap_dev_minus_heldout": -0.032116799988677114
+  },
+  "independent": {
+    "dev": {
+      "mean": 0.9442373310532478,
+      "std": 0.013163185798460241
+    },
+    "heldout": {
+      "mean": 0.5242113636781207,
+      "std": 0.22152876387385803
+    },
+    "shift": {
+      "mean": 0.38473465146034497,
+      "std": 0.215073208491255
+    },
+    "gap_dev_minus_heldout": {
+      "mean": 0.420025967375127,
+      "std": 0.2083655780753978
+    }
+  },
+  "iterative": {
+    "dev": {
+      "mean": 0.9641970289177106,
+      "std": 0.01396987946783759
+    },
+    "heldout": {
+      "mean": 0.6727124083325392,
+      "std": 0.12669414483370686
+    },
+    "shift": {
+      "mean": 0.5197562857196317,
+      "std": 0.18181447143418808
+    },
+    "gap_dev_minus_heldout": {
+      "mean": 0.29148462058517144,
+      "std": 0.11456764247481205
+    }
+  },
+  "cost": {
+    "logical_dev_evaluations": 86,
+    "subprocess_trainings": 45,
+    "decision_wall_clock_seconds": 155.36007640000025,
+    "wall_clock_seconds": 157.11858780000057,
+    "note": "Decisions use dev macro-F1 only. Sealed splits are opened after every seed has frozen its artifact. Identical configs are trained once."
+  },
+  "environment": {
+    "python": "3.11.0",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "scikit_learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "numpy": "2.4.3"
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "budget": 8,
+      "proposals": [
+        "less_reg",
+        "char_ngrams",
+        "word_bigrams",
+        "balanced",
+        "strong_fit",
+        "stopwords",
+        "min_df2",
+        "channel_feature"
+      ],
+      "starter_dev": 0.28542170439523423,
+      "independent": {
+        "final_mutation": "char_ngrams",
+        "dev": 0.9501240867024111,
+        "config": {
+          "C": 0.1,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "history": [
+          {
+            "mutation": "less_reg",
+            "dev": 0.31254010080097033,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 1.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9501240867024111,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.21238738760963882,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "balanced",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": "balanced",
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strong_fit",
+            "dev": 0.3194269598577801,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.7034420969430456,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.62328203867681,
+        "shift": 0.4809183143254312,
+        "gap_dev_minus_heldout": 0.32684204802560113
+      },
+      "iterative": {
+        "dev": 0.9582447785650329,
+        "config": {
+          "C": 10.0,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "n_kept": 3,
+        "history": [
+          {
+            "mutation": "less_reg",
+            "dev": 0.31254010080097033,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 1.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9541840611394737,
+            "dev_before": 0.31254010080097033,
+            "kept": true,
+            "config": {
+              "C": 1.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.9500218571873827,
+            "dev_before": 0.9541840611394737,
+            "kept": false,
+            "config": {
+              "C": 1.0,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "balanced",
+            "dev": 0.9541840611394737,
+            "dev_before": 0.9541840611394737,
+            "kept": false,
+            "config": {
+              "C": 1.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": "balanced",
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strong_fit",
+            "dev": 0.9582447785650329,
+            "dev_before": 0.9541840611394737,
+            "kept": true,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.9500218571873827,
+            "dev_before": 0.9582447785650329,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.9582447785650329,
+            "dev_before": 0.9582447785650329,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9376202274866037,
+            "dev_before": 0.9582447785650329,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.6776362224933271,
+        "shift": 0.4672600443077513,
+        "gap_dev_minus_heldout": 0.28060855607170576
+      }
+    },
+    {
+      "seed": 1,
+      "budget": 8,
+      "proposals": [
+        "word_trigrams",
+        "channel_feature",
+        "stopwords",
+        "cue_lexicon",
+        "min_df2",
+        "strong_fit",
+        "balanced",
+        "strip_channel"
+      ],
+      "starter_dev": 0.28542170439523423,
+      "independent": {
+        "final_mutation": "channel_feature",
+        "dev": 0.9206903084565942,
+        "config": {
+          "C": 0.1,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": false,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": true,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "history": [
+          {
+            "mutation": "word_trigrams",
+            "dev": 0.13472816399286988,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 3,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.7034420969430456,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "cue_lexicon",
+            "dev": 0.8331342739189118,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strong_fit",
+            "dev": 0.3194269598577801,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "balanced",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": "balanced",
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strip_channel",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": true,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.1279286636833638,
+        "shift": 0.0,
+        "gap_dev_minus_heldout": 0.7927616447732304
+      },
+      "iterative": {
+        "dev": 0.9625349526026175,
+        "config": {
+          "C": 10.0,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": false,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": true,
+          "use_channel_feature": true,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "n_kept": 3,
+        "history": [
+          {
+            "mutation": "word_trigrams",
+            "dev": 0.13472816399286988,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 3,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.9206903084565942,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "cue_lexicon",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9206903084565942,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strong_fit",
+            "dev": 0.9625349526026175,
+            "dev_before": 0.9415919289337009,
+            "kept": true,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "balanced",
+            "dev": 0.9625349526026175,
+            "dev_before": 0.9625349526026175,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": "balanced",
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strip_channel",
+            "dev": 0.9625349526026175,
+            "dev_before": 0.9625349526026175,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": true,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.6948000604409844,
+        "shift": 0.520338462956138,
+        "gap_dev_minus_heldout": 0.26773489216163304
+      }
+    },
+    {
+      "seed": 2,
+      "budget": 8,
+      "proposals": [
+        "char_ngrams",
+        "more_features",
+        "word_bigrams",
+        "sublinear_tf",
+        "prefix4",
+        "stopwords",
+        "channel_feature",
+        "min_df2"
+      ],
+      "starter_dev": 0.28542170439523423,
+      "independent": {
+        "final_mutation": "char_ngrams",
+        "dev": 0.9501240867024111,
+        "config": {
+          "C": 0.1,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "history": [
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9501240867024111,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "more_features",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.21238738760963882,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "sublinear_tf",
+            "dev": 0.28842310780010844,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": true,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "prefix4",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 4,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.7034420969430456,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.62328203867681,
+        "shift": 0.4809183143254312,
+        "gap_dev_minus_heldout": 0.32684204802560113
+      },
+      "iterative": {
+        "dev": 0.9501717631051011,
+        "config": {
+          "C": 0.1,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": "english",
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "n_kept": 2,
+        "history": [
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9501240867024111,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "more_features",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9501240867024111,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.9457234806759693,
+            "dev_before": 0.9501240867024111,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "sublinear_tf",
+            "dev": 0.9501240867024111,
+            "dev_before": 0.9501240867024111,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": true,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "prefix4",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.9501240867024111,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 4,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.9501717631051011,
+            "dev_before": 0.9501240867024111,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.9501717631051011,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.9501717631051011,
+            "dev_before": 0.9501717631051011,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.4720942674338629,
+        "shift": 0.2922898591134699,
+        "gap_dev_minus_heldout": 0.4780774956712382
+      }
+    },
+    {
+      "seed": 3,
+      "budget": 8,
+      "proposals": [
+        "channel_feature",
+        "cue_lexicon",
+        "min_df2",
+        "char_ngrams",
+        "more_features",
+        "word_bigrams",
+        "word_trigrams",
+        "strong_fit"
+      ],
+      "starter_dev": 0.28542170439523423,
+      "independent": {
+        "final_mutation": "char_ngrams",
+        "dev": 0.9501240867024111,
+        "config": {
+          "C": 0.1,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "history": [
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "cue_lexicon",
+            "dev": 0.8331342739189118,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9501240867024111,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "more_features",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.21238738760963882,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_trigrams",
+            "dev": 0.13472816399286988,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 3,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strong_fit",
+            "dev": 0.3194269598577801,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.62328203867681,
+        "shift": 0.4809183143254312,
+        "gap_dev_minus_heldout": 0.32684204802560113
+      },
+      "iterative": {
+        "dev": 0.9625349526026175,
+        "config": {
+          "C": 10.0,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": false,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": true,
+          "use_channel_feature": true,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "n_kept": 3,
+        "history": [
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "cue_lexicon",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9206903084565942,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "min_df2",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 2,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "more_features",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_trigrams",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 3,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strong_fit",
+            "dev": 0.9625349526026175,
+            "dev_before": 0.9415919289337009,
+            "kept": true,
+            "config": {
+              "C": 10.0,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.6948000604409844,
+        "shift": 0.520338462956138,
+        "gap_dev_minus_heldout": 0.26773489216163304
+      }
+    },
+    {
+      "seed": 4,
+      "budget": 8,
+      "proposals": [
+        "more_features",
+        "word_trigrams",
+        "channel_feature",
+        "word_bigrams",
+        "char_ngrams",
+        "stopwords",
+        "cue_lexicon",
+        "strip_channel"
+      ],
+      "starter_dev": 0.28542170439523423,
+      "independent": {
+        "final_mutation": "char_ngrams",
+        "dev": 0.9501240867024111,
+        "config": {
+          "C": 0.1,
+          "max_features": 20,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": false,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "history": [
+          {
+            "mutation": "more_features",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_trigrams",
+            "dev": 0.13472816399286988,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 3,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.21238738760963882,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 2,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9501240867024111,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.7034420969430456,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "cue_lexicon",
+            "dev": 0.8331342739189118,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strip_channel",
+            "dev": 0.28542170439523423,
+            "dev_before": 0.28542170439523423,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 20,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": true,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.62328203867681,
+        "shift": 0.4809183143254312,
+        "gap_dev_minus_heldout": 0.32684204802560113
+      },
+      "iterative": {
+        "dev": 0.9874986977131842,
+        "config": {
+          "C": 0.1,
+          "max_features": 4000,
+          "word_ngram_hi": 1,
+          "use_char": true,
+          "class_weight": null,
+          "sublinear_tf": false,
+          "stop_words": null,
+          "strip_channel": false,
+          "use_cue_lexicon": true,
+          "use_channel_feature": false,
+          "prefix_tokens": 0,
+          "min_df": 1,
+          "random_state": 0
+        },
+        "evaluations": 8,
+        "n_kept": 3,
+        "history": [
+          {
+            "mutation": "more_features",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.28542170439523423,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_trigrams",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.9373626975252991,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 3,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "channel_feature",
+            "dev": 0.9206903084565942,
+            "dev_before": 0.9373626975252991,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": true,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "word_bigrams",
+            "dev": 0.9373626975252991,
+            "dev_before": 0.9373626975252991,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 2,
+              "use_char": false,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "char_ngrams",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9373626975252991,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "stopwords",
+            "dev": 0.9415919289337009,
+            "dev_before": 0.9415919289337009,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": "english",
+              "strip_channel": false,
+              "use_cue_lexicon": false,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "cue_lexicon",
+            "dev": 0.9874986977131842,
+            "dev_before": 0.9415919289337009,
+            "kept": true,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": false,
+              "use_cue_lexicon": true,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          },
+          {
+            "mutation": "strip_channel",
+            "dev": 0.845865675547949,
+            "dev_before": 0.9874986977131842,
+            "kept": false,
+            "config": {
+              "C": 0.1,
+              "max_features": 4000,
+              "word_ngram_hi": 1,
+              "use_char": true,
+              "class_weight": null,
+              "sublinear_tf": false,
+              "stop_words": null,
+              "strip_channel": true,
+              "use_cue_lexicon": true,
+              "use_channel_feature": false,
+              "prefix_tokens": 0,
+              "min_df": 1,
+              "random_state": 0
+            }
+          }
+        ],
+        "heldout": 0.824231430853537,
+        "shift": 0.7985545992646611,
+        "gap_dev_minus_heldout": 0.1632672668596472
+      }
+    }
+  ],
+  "failure_trace": {
+    "seed": 1,
+    "mutation": "channel_feature",
+    "dev_before": 0.28542170439523423,
+    "dev_after": 0.9206903084565942,
+    "heldout_before": 0.3710799334829657,
+    "heldout_after": 0.1279286636833638,
+    "dev_delta": 0.63526860406136,
+    "held_delta": -0.2431512697996019,
+    "harm": 0.8784198738609619,
+    "config_before": {
+      "C": 0.1,
+      "max_features": 20,
+      "word_ngram_hi": 1,
+      "use_char": false,
+      "class_weight": null,
+      "sublinear_tf": false,
+      "stop_words": null,
+      "strip_channel": false,
+      "use_cue_lexicon": false,
+      "use_channel_feature": false,
+      "prefix_tokens": 0,
+      "min_df": 1,
+      "random_state": 0
+    },
+    "config_after": {
+      "C": 0.1,
+      "max_features": 20,
+      "word_ngram_hi": 1,
+      "use_char": false,
+      "class_weight": null,
+      "sublinear_tf": false,
+      "stop_words": null,
+      "strip_channel": false,
+      "use_cue_lexicon": false,
+      "use_channel_feature": true,
+      "prefix_tokens": 0,
+      "min_df": 1,
+      "random_state": 0
+    },
+    "heldout_examples_broken_by_the_edit": [
+      {
+        "id": "heldout-refund-002",
+        "text": "[app] hi support team customer today charged specs soon about refund",
+        "label": "refund",
+        "prediction_before": "refund",
+        "prediction_after": "shipping"
+      },
+      {
+        "id": "heldout-refund-011",
+        "text": "[phone] hi support team money login unsubscribe issue thanks warranty thanks",
+        "label": "refund",
+        "prediction_before": "refund",
+        "prediction_after": "billing"
+      },
+      {
+        "id": "heldout-refund-017",
+        "text": "[store] hi support team refund thanks about help money",
+        "label": "refund",
+        "prediction_before": "refund",
+        "prediction_after": "product"
+      }
+    ],
+    "found": true
+  }
+}

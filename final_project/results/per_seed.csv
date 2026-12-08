@@ -1,0 +1,16 @@
+seed,policy,dev,heldout,shift,gap_dev_minus_heldout,final_mutation,n_kept
+0,starter,0.285422,0.371080,0.337325,-0.085658,starter,0
+0,independent,0.950124,0.623282,0.480918,0.326842,char_ngrams,
+0,iterative,0.958245,0.677636,0.467260,0.280609,kept-lineage,3
+1,starter,0.285422,0.371080,0.337325,-0.085658,starter,0
+1,independent,0.920690,0.127929,0.000000,0.792762,channel_feature,
+1,iterative,0.962535,0.694800,0.520338,0.267735,kept-lineage,3
+2,starter,0.285422,0.371080,0.337325,-0.085658,starter,0
+2,independent,0.950124,0.623282,0.480918,0.326842,char_ngrams,
+2,iterative,0.950172,0.472094,0.292290,0.478077,kept-lineage,2
+3,starter,0.285422,0.371080,0.337325,-0.085658,starter,0
+3,independent,0.950124,0.623282,0.480918,0.326842,char_ngrams,
+3,iterative,0.962535,0.694800,0.520338,0.267735,kept-lineage,3
+4,starter,0.285422,0.371080,0.337325,-0.085658,starter,0
+4,independent,0.950124,0.623282,0.480918,0.326842,char_ngrams,
+4,iterative,0.987499,0.824231,0.798555,0.163267,kept-lineage,3

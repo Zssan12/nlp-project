@@ -1,0 +1,241 @@
+id,text,label,split
+dev-refund-000,[web] hi support team charged again this help help money soon,refund,dev
+dev-refund-001,[web] hi support team tracking money today account need specs,refund,dev
+dev-refund-002,[phone] hi support team request thanks money this with delivery,refund,dev
+dev-refund-003,[web] hi support team account refund help specs with again tracking charged about password,refund,dev
+dev-refund-004,[web] hi support team money thanks refund today soon customer account customer receipt,refund,dev
+dev-refund-005,[web] hi support team about cancel about request need refund customer again,refund,dev
+dev-refund-006,[web] hi support team today unsubscribe again refund money account charged this help,refund,dev
+dev-refund-007,[web] hi support team soon need please with unsubscribe refund with package,refund,dev
+dev-refund-008,[app] hi support team money customer refund soon charged need,refund,dev
+dev-refund-009,[web] hi support team this again help help refund thanks soon,refund,dev
+dev-refund-010,[web] hi support team thanks please charged customer today customer,refund,dev
+dev-refund-011,[web] hi support team issue refund account need cancel this again,refund,dev
+dev-refund-012,[web] hi support team please refund with about specs request invoice,refund,dev
+dev-refund-013,[web] hi support team account again request reset this charged,refund,dev
+dev-refund-014,[web] hi support team soon money login this this warranty,refund,dev
+dev-refund-015,[web] hi support team help invoice account help this today money again charged,refund,dev
+dev-refund-016,[web] hi support team money with customer request request,refund,dev
+dev-refund-017,[web] hi support team refund money with need need soon,refund,dev
+dev-refund-018,[email] hi support team refund account customer password money please request,refund,dev
+dev-refund-019,[web] hi support team thanks issue unsubscribe refund account today receipt,refund,dev
+dev-refund-020,[web] hi support team help charged password need need money customer help tracking again,refund,dev
+dev-refund-021,[web] hi support team package about charged issue please,refund,dev
+dev-refund-022,[web] hi support team this please money thanks login again with refund need,refund,dev
+dev-refund-023,[web] hi support team soon issue account charged tracking,refund,dev
+dev-refund-024,[web] hi support team password charged money issue soon help soon cancel,refund,dev
+dev-refund-025,[store] hi support team issue charged need compatible need request money this about,refund,dev
+dev-refund-026,[web] hi support team charged money account thanks with,refund,dev
+dev-refund-027,[web] hi support team this refund unsubscribe tracking request issue charged,refund,dev
+dev-refund-028,[web] hi support team money charged request need help refund receipt compatible,refund,dev
+dev-refund-029,[web] hi support team help today refund charged need,refund,dev
+dev-refund-030,[phone] hi support team please specs charged account money with again,refund,dev
+dev-refund-031,[web] hi support team charged again help unsubscribe soon help about issue,refund,dev
+dev-refund-032,[web] hi support team delivery thanks refund help money with,refund,dev
+dev-refund-033,[web] hi support team again today account invoice customer customer money soon,refund,dev
+dev-refund-034,[web] hi support team money soon account soon reset,refund,dev
+dev-refund-035,[web] hi support team soon money soon help today,refund,dev
+dev-refund-036,[web] hi support team charged package help about account soon,refund,dev
+dev-refund-037,[web] hi support team refund today with compatible soon,refund,dev
+dev-refund-038,[web] hi support team issue refund account today money,refund,dev
+dev-refund-039,[web] hi support team refund issue charged money please need customer issue delivery,refund,dev
+dev-shipping-000,[app] hi support team please please charged request customer package cancel tracking,shipping,dev
+dev-shipping-001,[app] hi support team cancel with warranty this thanks with delivery account,shipping,dev
+dev-shipping-002,[app] hi support team package please soon delivery help help issue soon,shipping,dev
+dev-shipping-003,[app] hi support team receipt about please account about request package tracking help,shipping,dev
+dev-shipping-004,[app] hi support team again refund about again soon tracking please specs help,shipping,dev
+dev-shipping-005,[phone] hi support team cancel need delivery need refund login today package tracking this soon with,shipping,dev
+dev-shipping-006,[app] hi support team help payment with tracking account,shipping,dev
+dev-shipping-007,[app] hi support team thanks delivery please package about again thanks need tracking,shipping,dev
+dev-shipping-008,[app] hi support team need again need package tracking today,shipping,dev
+dev-shipping-009,[app] hi support team soon customer account tracking delivery need charged,shipping,dev
+dev-shipping-010,[app] hi support team need with package request tracking please,shipping,dev
+dev-shipping-011,[app] hi support team thanks delivery request money help compatible with please reset,shipping,dev
+dev-shipping-012,[app] hi support team account please customer password package subscription need warranty delivery,shipping,dev
+dev-shipping-013,[chat] hi support team issue cancel delivery help account package,shipping,dev
+dev-shipping-014,[app] hi support team about account tracking with thanks help package,shipping,dev
+dev-shipping-015,[app] hi support team today again reset warranty need today package request,shipping,dev
+dev-shipping-016,[app] hi support team package tracking delivery again today about with about invoice,shipping,dev
+dev-shipping-017,[app] hi support team request invoice customer with help package,shipping,dev
+dev-shipping-018,[app] hi support team this about today tracking request about today,shipping,dev
+dev-shipping-019,[app] hi support team need payment need customer delivery package,shipping,dev
+dev-shipping-020,[app] hi support team issue with customer help tracking delivery this help,shipping,dev
+dev-shipping-021,[app] hi support team thanks soon soon about today delivery account,shipping,dev
+dev-shipping-022,[app] hi support team with customer delivery about thanks package issue warranty,shipping,dev
+dev-shipping-023,[app] hi support team customer tracking delivery receipt soon soon with specs,shipping,dev
+dev-shipping-024,[app] hi support team thanks customer again account delivery,shipping,dev
+dev-shipping-025,[app] hi support team help help refund package delivery this soon account,shipping,dev
+dev-shipping-026,[app] hi support team delivery about account request this customer,shipping,dev
+dev-shipping-027,[app] hi support team unsubscribe compatible need today account tracking today package delivery thanks,shipping,dev
+dev-shipping-028,[app] hi support team account help issue thanks payment password package request cancel account delivery,shipping,dev
+dev-shipping-029,[app] hi support team delivery today issue soon soon soon issue,shipping,dev
+dev-shipping-030,[app] hi support team soon charged tracking today soon soon soon package,shipping,dev
+dev-shipping-031,[app] hi support team help need cancel account tracking,shipping,dev
+dev-shipping-032,[app] hi support team delivery tracking this need help,shipping,dev
+dev-shipping-033,[app] hi support team account with tracking need package,shipping,dev
+dev-shipping-034,[app] hi support team please need tracking help issue,shipping,dev
+dev-shipping-035,[app] hi support team please account again delivery,shipping,dev
+dev-shipping-036,[app] hi support team today package customer customer help issue tracking about,shipping,dev
+dev-shipping-037,[app] hi support team again today request customer tracking delivery package with charged,shipping,dev
+dev-shipping-038,[app] hi support team customer tracking please specs thanks delivery this refund,shipping,dev
+dev-shipping-039,[app] hi support team charged customer customer account soon package,shipping,dev
+dev-password-000,[email] hi support team login money with about today issue reset,password,dev
+dev-password-001,[email] hi support team need request thanks today reset password customer thanks,password,dev
+dev-password-002,[app] hi support team password please cancel payment this please thanks,password,dev
+dev-password-003,[email] hi support team soon request refund account soon login reset tracking password customer with,password,dev
+dev-password-004,[email] hi support team today soon invoice please password customer reset customer,password,dev
+dev-password-005,[email] hi support team help login customer request with reset,password,dev
+dev-password-006,[email] hi support team today cancel about please password invoice login this money,password,dev
+dev-password-007,[email] hi support team password request with account need today,password,dev
+dev-password-008,[email] hi support team request thanks password this need,password,dev
+dev-password-009,[email] hi support team please request request refund thanks login reset soon need,password,dev
+dev-password-010,[email] hi support team password login warranty customer please customer,password,dev
+dev-password-011,[email] hi support team password again subscription customer account reset customer thanks,password,dev
+dev-password-012,[email] hi support team today account password login thanks reset,password,dev
+dev-password-013,[email] hi support team with compatible again reset today password,password,dev
+dev-password-014,[store] hi support team money login issue request specs please password help account with,password,dev
+dev-password-015,[email] hi support team login please request about,password,dev
+dev-password-016,[email] hi support team customer again this payment need reset with password specs,password,dev
+dev-password-017,[email] hi support team again this please login again password,password,dev
+dev-password-018,[email] hi support team help receipt unsubscribe help request password again compatible,password,dev
+dev-password-019,[email] hi support team with thanks password receipt help issue reset soon login issue,password,dev
+dev-password-020,[web] hi support team again account password account reset again help login,password,dev
+dev-password-021,[email] hi support team soon invoice unsubscribe need reset with,password,dev
+dev-password-022,[email] hi support team charged help login today customer customer account,password,dev
+dev-password-023,[email] hi support team refund reset need need help tracking again,password,dev
+dev-password-024,[email] hi support team warranty again with password customer help reset soon please,password,dev
+dev-password-025,[email] hi support team issue password request about about with issue,password,dev
+dev-password-026,[email] hi support team about receipt issue delivery soon login customer,password,dev
+dev-password-027,[email] hi support team reset account login again request request,password,dev
+dev-password-028,[email] hi support team reset thanks login specs request password issue issue,password,dev
+dev-password-029,[email] hi support team invoice reset login again password refund request specs again,password,dev
+dev-password-030,[email] hi support team subscription please password money again customer,password,dev
+dev-password-031,[email] hi support team tracking issue soon about soon help unsubscribe account login,password,dev
+dev-password-032,[email] hi support team reset this help request cancel login about,password,dev
+dev-password-033,[email] hi support team login invoice package again subscription reset issue again,password,dev
+dev-password-034,[email] hi support team help help with with package reset help customer,password,dev
+dev-password-035,[email] hi support team soon today password issue login reset warranty,password,dev
+dev-password-036,[email] hi support team login thanks password customer thanks charged,password,dev
+dev-password-037,[email] hi support team password with thanks with this reset account,password,dev
+dev-password-038,[email] hi support team reset need subscription please thanks about request password,password,dev
+dev-password-039,[email] hi support team login with need account subscription account,password,dev
+dev-billing-000,[phone] hi support team this invoice payment receipt account help,billing,dev
+dev-billing-001,[phone] hi support team receipt about about issue,billing,dev
+dev-billing-002,[phone] hi support team today payment today today again,billing,dev
+dev-billing-003,[phone] hi support team help need thanks request thanks customer receipt warranty password,billing,dev
+dev-billing-004,[phone] hi support team issue please request thanks money receipt help invoice need payment,billing,dev
+dev-billing-005,[phone] hi support team help soon need receipt payment invoice customer,billing,dev
+dev-billing-006,[phone] hi support team receipt payment please password warranty help please,billing,dev
+dev-billing-007,[phone] hi support team request this specs cancel customer about with receipt payment account,billing,dev
+dev-billing-008,[phone] hi support team payment thanks login please with invoice,billing,dev
+dev-billing-009,[phone] hi support team need receipt invoice today issue,billing,dev
+dev-billing-010,[phone] hi support team receipt invoice today please about,billing,dev
+dev-billing-011,[phone] hi support team thanks payment issue thanks with customer receipt help invoice charged,billing,dev
+dev-billing-012,[app] hi support team cancel specs thanks need receipt need,billing,dev
+dev-billing-013,[phone] hi support team about password this payment please unsubscribe again need thanks,billing,dev
+dev-billing-014,[phone] hi support team tracking account today help receipt,billing,dev
+dev-billing-015,[phone] hi support team payment with help issue soon about invoice,billing,dev
+dev-billing-016,[phone] hi support team login thanks about please with please invoice,billing,dev
+dev-billing-017,[phone] hi support team help payment need thanks password receipt,billing,dev
+dev-billing-018,[phone] hi support team customer receipt customer soon with help invoice this,billing,dev
+dev-billing-019,[phone] hi support team receipt about with payment invoice unsubscribe this customer thanks soon,billing,dev
+dev-billing-020,[phone] hi support team with with invoice receipt please payment request account,billing,dev
+dev-billing-021,[phone] hi support team package with again need compatible receipt today with,billing,dev
+dev-billing-022,[phone] hi support team help soon invoice request payment receipt,billing,dev
+dev-billing-023,[phone] hi support team password invoice request account payment this,billing,dev
+dev-billing-024,[phone] hi support team request need payment refund please need,billing,dev
+dev-billing-025,[phone] hi support team need today invoice help receipt thanks account,billing,dev
+dev-billing-026,[phone] hi support team payment invoice request today cancel with thanks customer compatible delivery,billing,dev
+dev-billing-027,[phone] hi support team thanks receipt please refund about,billing,dev
+dev-billing-028,[phone] hi support team account specs customer today again help invoice today payment,billing,dev
+dev-billing-029,[phone] hi support team payment need this issue today invoice,billing,dev
+dev-billing-030,[phone] hi support team need please thanks account invoice compatible customer receipt with,billing,dev
+dev-billing-031,[email] hi support team thanks money receipt issue about payment,billing,dev
+dev-billing-032,[phone] hi support team specs customer this again issue cancel please please payment,billing,dev
+dev-billing-033,[phone] hi support team help request need please receipt soon payment specs issue,billing,dev
+dev-billing-034,[phone] hi support team issue customer invoice about password charged,billing,dev
+dev-billing-035,[phone] hi support team thanks invoice subscription soon help about thanks,billing,dev
+dev-billing-036,[phone] hi support team payment this this delivery invoice need specs with again receipt,billing,dev
+dev-billing-037,[phone] hi support team this reset soon this today this this payment receipt,billing,dev
+dev-billing-038,[phone] hi support team invoice today customer this account receipt,billing,dev
+dev-billing-039,[phone] hi support team specs thanks soon payment request need issue,billing,dev
+dev-cancel-000,[chat] hi support team need charged this cancel about request subscription with unsubscribe soon password,cancel,dev
+dev-cancel-001,[chat] hi support team issue customer tracking about thanks need subscription,cancel,dev
+dev-cancel-002,[chat] hi support team help issue specs unsubscribe subscription cancel today need,cancel,dev
+dev-cancel-003,[chat] hi support team cancel package issue need unsubscribe issue subscription thanks thanks account,cancel,dev
+dev-cancel-004,[chat] hi support team help soon subscription payment please please this soon,cancel,dev
+dev-cancel-005,[chat] hi support team with again cancel request money customer soon,cancel,dev
+dev-cancel-006,[chat] hi support team with refund unsubscribe customer please cancel account today login thanks subscription,cancel,dev
+dev-cancel-007,[chat] hi support team cancel issue thanks subscription account unsubscribe issue about tracking,cancel,dev
+dev-cancel-008,[chat] hi support team login soon soon need about thanks tracking unsubscribe,cancel,dev
+dev-cancel-009,[chat] hi support team subscription help tracking unsubscribe compatible please thanks help cancel,cancel,dev
+dev-cancel-010,[chat] hi support team unsubscribe need package please cancel customer charged about thanks,cancel,dev
+dev-cancel-011,[app] hi support team unsubscribe request today cancel this,cancel,dev
+dev-cancel-012,[chat] hi support team about unsubscribe charged request invoice thanks need tracking,cancel,dev
+dev-cancel-013,[chat] hi support team customer customer password customer help unsubscribe receipt cancel refund,cancel,dev
+dev-cancel-014,[chat] hi support team thanks thanks soon unsubscribe thanks subscription thanks issue,cancel,dev
+dev-cancel-015,[chat] hi support team unsubscribe login subscription tracking request today cancel about thanks please,cancel,dev
+dev-cancel-016,[chat] hi support team need thanks warranty subscription today about,cancel,dev
+dev-cancel-017,[chat] hi support team thanks account today unsubscribe customer about,cancel,dev
+dev-cancel-018,[chat] hi support team about again cancel password thanks today,cancel,dev
+dev-cancel-019,[chat] hi support team issue this cancel help issue help,cancel,dev
+dev-cancel-020,[email] hi support team receipt need account soon unsubscribe please request,cancel,dev
+dev-cancel-021,[chat] hi support team subscription cancel with thanks need login,cancel,dev
+dev-cancel-022,[chat] hi support team warranty subscription need issue thanks again account today,cancel,dev
+dev-cancel-023,[chat] hi support team thanks request subscription request again customer again,cancel,dev
+dev-cancel-024,[chat] hi support team subscription help request customer customer,cancel,dev
+dev-cancel-025,[store] hi support team subscription customer thanks soon this warranty unsubscribe refund,cancel,dev
+dev-cancel-026,[chat] hi support team again please issue cancel account subscription again,cancel,dev
+dev-cancel-027,[chat] hi support team payment again please subscription help please again,cancel,dev
+dev-cancel-028,[chat] hi support team cancel account account help help,cancel,dev
+dev-cancel-029,[chat] hi support team again need again unsubscribe please,cancel,dev
+dev-cancel-030,[chat] hi support team today cancel account warranty account please subscription this tracking,cancel,dev
+dev-cancel-031,[chat] hi support team subscription thanks unsubscribe help help,cancel,dev
+dev-cancel-032,[chat] hi support team about cancel password with subscription thanks,cancel,dev
+dev-cancel-033,[chat] hi support team request soon login soon payment unsubscribe,cancel,dev
+dev-cancel-034,[chat] hi support team with cancel soon please delivery today customer,cancel,dev
+dev-cancel-035,[web] hi support team unsubscribe cancel again money customer delivery invoice about issue,cancel,dev
+dev-cancel-036,[chat] hi support team help soon subscription account with,cancel,dev
+dev-cancel-037,[chat] hi support team need soon thanks cancel customer soon specs receipt,cancel,dev
+dev-cancel-038,[chat] hi support team specs subscription request need about need account,cancel,dev
+dev-cancel-039,[chat] hi support team warranty again today cancel request account with login,cancel,dev
+dev-product-000,[store] hi support team compatible please request soon customer account,product,dev
+dev-product-001,[store] hi support team again about with soon receipt specs,product,dev
+dev-product-002,[store] hi support team warranty again specs again about about customer again compatible,product,dev
+dev-product-003,[store] hi support team soon compatible account request subscription need this request,product,dev
+dev-product-004,[store] hi support team help this again request compatible warranty,product,dev
+dev-product-005,[store] hi support team this again issue need today specs customer warranty,product,dev
+dev-product-006,[chat] hi support team compatible customer request customer with need,product,dev
+dev-product-007,[store] hi support team thanks customer payment help request warranty,product,dev
+dev-product-008,[store] hi support team this today invoice request warranty soon,product,dev
+dev-product-009,[store] hi support team today request issue warranty subscription this specs request receipt thanks,product,dev
+dev-product-010,[store] hi support team password about today help issue specs warranty,product,dev
+dev-product-011,[store] hi support team soon compatible request warranty tracking need soon help again,product,dev
+dev-product-012,[store] hi support team again today with again tracking today compatible,product,dev
+dev-product-013,[store] hi support team please compatible account request customer this warranty,product,dev
+dev-product-014,[store] hi support team delivery customer specs again warranty again,product,dev
+dev-product-015,[store] hi support team this about receipt today charged thanks specs,product,dev
+dev-product-016,[store] hi support team soon again account compatible payment,product,dev
+dev-product-017,[store] hi support team soon reset again customer specs today compatible,product,dev
+dev-product-018,[phone] hi support team request about payment compatible soon soon charged about warranty,product,dev
+dev-product-019,[store] hi support team compatible thanks refund this need warranty specs subscription,product,dev
+dev-product-020,[store] hi support team specs soon thanks about soon password today again money,product,dev
+dev-product-021,[store] hi support team with request warranty thanks need compatible this need money,product,dev
+dev-product-022,[store] hi support team with again with again warranty specs compatible,product,dev
+dev-product-023,[store] hi support team issue this compatible warranty customer about,product,dev
+dev-product-024,[store] hi support team thanks today issue specs account today invoice issue warranty,product,dev
+dev-product-025,[store] hi support team about compatible charged specs please need please soon password customer,product,dev
+dev-product-026,[store] hi support team unsubscribe compatible specs about need account please,product,dev
+dev-product-027,[store] hi support team please again thanks specs payment unsubscribe compatible need,product,dev
+dev-product-028,[store] hi support team delivery thanks soon this receipt about compatible warranty need,product,dev
+dev-product-029,[store] hi support team delivery please login thanks specs issue charged warranty receipt subscription request again,product,dev
+dev-product-030,[store] hi support team this specs help request warranty today,product,dev
+dev-product-031,[store] hi support team again specs request with help,product,dev
+dev-product-032,[store] hi support team specs request with soon about,product,dev
+dev-product-033,[store] hi support team warranty today again today compatible thanks tracking payment,product,dev
+dev-product-034,[store] hi support team about today please warranty need specs,product,dev
+dev-product-035,[store] hi support team customer specs request help soon charged with unsubscribe,product,dev
+dev-product-036,[chat] hi support team compatible warranty thanks need refund account specs help,product,dev
+dev-product-037,[store] hi support team warranty account compatible password this need soon this specs,product,dev
+dev-product-038,[store] hi support team again warranty with specs compatible this about request customer,product,dev
+dev-product-039,[store] hi support team warranty soon need help package request,product,dev

@@ -1,0 +1,481 @@
+id,text,label,split
+train-refund-000,[web] hi support team refund warranty need account today need,refund,train
+train-refund-001,[web] hi support team charged soon issue please,refund,train
+train-refund-002,[web] hi support team this customer compatible again charged again,refund,train
+train-refund-003,[web] hi support team charged this customer request money request refund soon need,refund,train
+train-refund-004,[web] hi support team charged today thanks account refund about,refund,train
+train-refund-005,[web] hi support team money refund about please please reset,refund,train
+train-refund-006,[web] hi support team soon with account again charged with password,refund,train
+train-refund-007,[web] hi support team issue thanks refund need warranty,refund,train
+train-refund-008,[web] hi support team customer refund need subscription request charged with money specs,refund,train
+train-refund-009,[web] hi support team please this money request need,refund,train
+train-refund-010,[web] hi support team today receipt with subscription customer issue refund this tracking thanks,refund,train
+train-refund-011,[web] hi support team refund charged help please soon again money unsubscribe,refund,train
+train-refund-012,[web] hi support team with customer money account charged help,refund,train
+train-refund-013,[web] hi support team need charged please about reset refund soon,refund,train
+train-refund-014,[web] hi support team soon refund issue subscription request thanks soon charged account invoice,refund,train
+train-refund-015,[web] hi support team today delivery charged today account request,refund,train
+train-refund-016,[web] hi support team again charged help refund soon soon compatible thanks issue,refund,train
+train-refund-017,[web] hi support team reset soon subscription delivery refund today request,refund,train
+train-refund-018,[web] hi support team this money issue please delivery customer thanks,refund,train
+train-refund-019,[web] hi support team thanks account please thanks charged issue today,refund,train
+train-refund-020,[web] hi support team this customer with charged refund need with thanks,refund,train
+train-refund-021,[email] hi support team reset refund issue charged this money soon about again account,refund,train
+train-refund-022,[web] hi support team issue help refund money this,refund,train
+train-refund-023,[store] hi support team thanks this receipt customer tracking this please charged subscription warranty account,refund,train
+train-refund-024,[web] hi support team charged about thanks payment need customer request refund issue,refund,train
+train-refund-025,[web] hi support team need request today charged delivery soon need this,refund,train
+train-refund-026,[web] hi support team about refund issue again soon soon account,refund,train
+train-refund-027,[web] hi support team refund with customer charged customer customer cancel,refund,train
+train-refund-028,[web] hi support team please charged request compatible help customer,refund,train
+train-refund-029,[web] hi support team customer account unsubscribe again charged money need again request,refund,train
+train-refund-030,[web] hi support team money issue password again cancel need,refund,train
+train-refund-031,[web] hi support team charged about soon about with money refund,refund,train
+train-refund-032,[web] hi support team money today please refund thanks,refund,train
+train-refund-033,[web] hi support team issue specs help help please refund this request,refund,train
+train-refund-034,[web] hi support team request charged customer please,refund,train
+train-refund-035,[chat] hi support team request charged request soon tracking again please,refund,train
+train-refund-036,[web] hi support team help issue again soon again money please,refund,train
+train-refund-037,[web] hi support team again help today refund please need charged,refund,train
+train-refund-038,[web] hi support team thanks with refund soon help request customer specs,refund,train
+train-refund-039,[chat] hi support team help charged thanks need thanks request,refund,train
+train-refund-040,[web] hi support team compatible about invoice thanks tracking refund again,refund,train
+train-refund-041,[web] hi support team with this charged this with today,refund,train
+train-refund-042,[web] hi support team help issue customer subscription issue thanks money refund,refund,train
+train-refund-043,[web] hi support team today thanks about charged money,refund,train
+train-refund-044,[web] hi support team reset thanks request refund please about this,refund,train
+train-refund-045,[web] hi support team refund about account money issue,refund,train
+train-refund-046,[web] hi support team money account about account,refund,train
+train-refund-047,[web] hi support team specs charged account about money thanks about,refund,train
+train-refund-048,[web] hi support team today refund thanks need soon login about soon tracking subscription,refund,train
+train-refund-049,[web] hi support team account thanks receipt need warranty refund with money soon,refund,train
+train-refund-050,[web] hi support team today with money soon charged,refund,train
+train-refund-051,[web] hi support team account customer need unsubscribe money this about thanks,refund,train
+train-refund-052,[chat] hi support team thanks refund about password cancel today this charged,refund,train
+train-refund-053,[web] hi support team with about delivery refund money please customer account charged help,refund,train
+train-refund-054,[web] hi support team receipt charged with refund delivery warranty need please today customer,refund,train
+train-refund-055,[web] hi support team again thanks about about money help,refund,train
+train-refund-056,[web] hi support team request this help refund request,refund,train
+train-refund-057,[web] hi support team need login issue payment help soon unsubscribe soon issue money,refund,train
+train-refund-058,[web] hi support team this customer request refund money today need issue charged,refund,train
+train-refund-059,[web] hi support team again this refund about customer request need,refund,train
+train-refund-060,[web] hi support team soon this delivery customer refund charged issue,refund,train
+train-refund-061,[web] hi support team request refund about thanks payment charged,refund,train
+train-refund-062,[web] hi support team refund charged today again with,refund,train
+train-refund-063,[web] hi support team soon refund thanks charged about,refund,train
+train-refund-064,[web] hi support team warranty today cancel this need refund,refund,train
+train-refund-065,[web] hi support team soon receipt about refund charged account money this with this,refund,train
+train-refund-066,[web] hi support team need about charged need with issue thanks,refund,train
+train-refund-067,[web] hi support team please issue about help about charged about,refund,train
+train-refund-068,[chat] hi support team charged this subscription account warranty about refund request,refund,train
+train-refund-069,[web] hi support team help charged soon today money,refund,train
+train-refund-070,[web] hi support team request again need password compatible charged,refund,train
+train-refund-071,[web] hi support team money refund request request customer need password invoice need,refund,train
+train-refund-072,[chat] hi support team tracking this again again help this please charged,refund,train
+train-refund-073,[web] hi support team money thanks help customer,refund,train
+train-refund-074,[web] hi support team charged this compatible customer again tracking need refund,refund,train
+train-refund-075,[web] hi support team about refund help about about account login thanks,refund,train
+train-refund-076,[web] hi support team customer refund again soon request again receipt,refund,train
+train-refund-077,[web] hi support team issue with charged please subscription refund,refund,train
+train-refund-078,[web] hi support team charged today please account package refund,refund,train
+train-refund-079,[web] hi support team this help customer money need soon login charged account,refund,train
+train-shipping-000,[app] hi support team charged today this soon package today account thanks,shipping,train
+train-shipping-001,[app] hi support team with login issue compatible tracking receipt issue package,shipping,train
+train-shipping-002,[app] hi support team delivery payment tracking please help customer this password account package,shipping,train
+train-shipping-003,[app] hi support team delivery again issue tracking request package reset help,shipping,train
+train-shipping-004,[app] hi support team thanks thanks delivery about package tracking issue,shipping,train
+train-shipping-005,[app] hi support team login tracking request about package delivery request,shipping,train
+train-shipping-006,[app] hi support team issue help tracking account,shipping,train
+train-shipping-007,[app] hi support team account account about need customer again delivery payment,shipping,train
+train-shipping-008,[app] hi support team tracking about account password package delivery today today account account,shipping,train
+train-shipping-009,[app] hi support team invoice this tracking this please delivery password customer soon,shipping,train
+train-shipping-010,[app] hi support team compatible issue payment need package thanks this,shipping,train
+train-shipping-011,[app] hi support team delivery please this tracking soon,shipping,train
+train-shipping-012,[app] hi support team package reset specs soon need customer need tracking thanks again,shipping,train
+train-shipping-013,[app] hi support team tracking invoice thanks this compatible today this,shipping,train
+train-shipping-014,[app] hi support team package please with this help cancel need thanks,shipping,train
+train-shipping-015,[app] hi support team issue delivery receipt issue about today,shipping,train
+train-shipping-016,[app] hi support team this help today delivery,shipping,train
+train-shipping-017,[app] hi support team customer request help tracking package thanks delivery,shipping,train
+train-shipping-018,[app] hi support team customer issue reset package help tracking unsubscribe,shipping,train
+train-shipping-019,[app] hi support team please unsubscribe thanks today package password tracking,shipping,train
+train-shipping-020,[app] hi support team payment again request issue today tracking package reset,shipping,train
+train-shipping-021,[app] hi support team today customer with please thanks soon delivery package,shipping,train
+train-shipping-022,[app] hi support team again tracking please delivery this,shipping,train
+train-shipping-023,[app] hi support team account help delivery thanks,shipping,train
+train-shipping-024,[app] hi support team help account delivery please help with password this package,shipping,train
+train-shipping-025,[app] hi support team cancel customer thanks need tracking specs with issue password soon delivery,shipping,train
+train-shipping-026,[app] hi support team request this package please tracking need about money,shipping,train
+train-shipping-027,[app] hi support team please money request account package delivery,shipping,train
+train-shipping-028,[app] hi support team tracking account with soon request,shipping,train
+train-shipping-029,[app] hi support team issue request delivery customer login tracking customer,shipping,train
+train-shipping-030,[app] hi support team soon need this thanks tracking package this delivery,shipping,train
+train-shipping-031,[app] hi support team warranty about login request with customer package help charged delivery soon,shipping,train
+train-shipping-032,[app] hi support team tracking please soon about delivery package,shipping,train
+train-shipping-033,[app] hi support team login help with tracking with customer this receipt,shipping,train
+train-shipping-034,[app] hi support team invoice charged tracking this request password package today cancel,shipping,train
+train-shipping-035,[app] hi support team about need tracking delivery money package soon,shipping,train
+train-shipping-036,[app] hi support team with request tracking package about,shipping,train
+train-shipping-037,[app] hi support team package delivery tracking request help today please with,shipping,train
+train-shipping-038,[app] hi support team specs package request delivery help charged help about tracking cancel,shipping,train
+train-shipping-039,[app] hi support team help tracking thanks thanks please soon delivery,shipping,train
+train-shipping-040,[app] hi support team today package with payment password request cancel warranty delivery,shipping,train
+train-shipping-041,[email] hi support team package about delivery thanks about customer soon,shipping,train
+train-shipping-042,[app] hi support team password this issue today today about package,shipping,train
+train-shipping-043,[app] hi support team tracking delivery soon subscription invoice again need this,shipping,train
+train-shipping-044,[app] hi support team issue package again need with receipt tracking again,shipping,train
+train-shipping-045,[app] hi support team delivery thanks with tracking soon request,shipping,train
+train-shipping-046,[app] hi support team please tracking package soon customer about today,shipping,train
+train-shipping-047,[app] hi support team cancel tracking package thanks thanks account delivery request,shipping,train
+train-shipping-048,[app] hi support team customer tracking today again,shipping,train
+train-shipping-049,[app] hi support team with customer compatible delivery receipt cancel package tracking request,shipping,train
+train-shipping-050,[app] hi support team customer tracking about with account this package,shipping,train
+train-shipping-051,[app] hi support team soon request again package account today tracking issue delivery,shipping,train
+train-shipping-052,[app] hi support team issue customer please password this delivery package,shipping,train
+train-shipping-053,[app] hi support team need package help delivery with this tracking,shipping,train
+train-shipping-054,[app] hi support team package help request tracking help delivery subscription,shipping,train
+train-shipping-055,[app] hi support team unsubscribe today issue soon delivery help,shipping,train
+train-shipping-056,[app] hi support team help receipt delivery need account customer unsubscribe account thanks,shipping,train
+train-shipping-057,[app] hi support team customer tracking refund specs issue help soon today,shipping,train
+train-shipping-058,[app] hi support team again tracking thanks need,shipping,train
+train-shipping-059,[app] hi support team receipt today again charged this request help package warranty tracking reset,shipping,train
+train-shipping-060,[email] hi support team today need again unsubscribe tracking delivery,shipping,train
+train-shipping-061,[app] hi support team account delivery need tracking about today about today,shipping,train
+train-shipping-062,[email] hi support team delivery request account soon thanks help refund account,shipping,train
+train-shipping-063,[app] hi support team need tracking cancel issue delivery package soon thanks issue,shipping,train
+train-shipping-064,[app] hi support team package warranty account about delivery subscription issue,shipping,train
+train-shipping-065,[store] hi support team soon issue customer please customer delivery again tracking compatible,shipping,train
+train-shipping-066,[app] hi support team thanks customer thanks please package this unsubscribe specs this,shipping,train
+train-shipping-067,[app] hi support team package about account tracking subscription about,shipping,train
+train-shipping-068,[app] hi support team about money thanks please subscription receipt today specs tracking need please,shipping,train
+train-shipping-069,[app] hi support team this package about with delivery money help today,shipping,train
+train-shipping-070,[app] hi support team this subscription package tracking help money help soon delivery soon with,shipping,train
+train-shipping-071,[app] hi support team please package this soon tracking delivery,shipping,train
+train-shipping-072,[app] hi support team customer today today about delivery please specs package tracking,shipping,train
+train-shipping-073,[app] hi support team password request package again need account need,shipping,train
+train-shipping-074,[app] hi support team with about with tracking about delivery,shipping,train
+train-shipping-075,[app] hi support team issue soon please tracking receipt issue,shipping,train
+train-shipping-076,[app] hi support team thanks delivery account please need account invoice,shipping,train
+train-shipping-077,[phone] hi support team today today today request account this delivery tracking,shipping,train
+train-shipping-078,[app] hi support team login delivery soon thanks package please,shipping,train
+train-shipping-079,[app] hi support team today delivery this tracking thanks customer login with please,shipping,train
+train-password-000,[email] hi support team login warranty with customer again password,password,train
+train-password-001,[email] hi support team refund reset today again unsubscribe help with password soon,password,train
+train-password-002,[email] hi support team please again again reset delivery help,password,train
+train-password-003,[email] hi support team this with login need soon please,password,train
+train-password-004,[email] hi support team help issue this payment issue issue reset,password,train
+train-password-005,[email] hi support team customer customer login reset about this,password,train
+train-password-006,[email] hi support team today customer reset this login receipt about this password,password,train
+train-password-007,[email] hi support team again subscription with tracking this reset today login,password,train
+train-password-008,[email] hi support team login account again password about soon,password,train
+train-password-009,[web] hi support team password request login unsubscribe thanks warranty thanks,password,train
+train-password-010,[email] hi support team payment again reset thanks password help please,password,train
+train-password-011,[email] hi support team help thanks about today cancel with login,password,train
+train-password-012,[email] hi support team charged cancel request request password compatible reset request this login,password,train
+train-password-013,[email] hi support team request this about issue about reset account specs password,password,train
+train-password-014,[email] hi support team request today with reset please again login,password,train
+train-password-015,[email] hi support team thanks reset login need issue,password,train
+train-password-016,[web] hi support team help thanks password this account,password,train
+train-password-017,[email] hi support team about soon reset today with login payment password,password,train
+train-password-018,[email] hi support team refund soon account customer with login thanks help,password,train
+train-password-019,[email] hi support team package reset customer request need help password,password,train
+train-password-020,[web] hi support team again about help refund account login with please,password,train
+train-password-021,[email] hi support team reset again password customer with soon login unsubscribe need,password,train
+train-password-022,[phone] hi support team thanks password soon soon,password,train
+train-password-023,[email] hi support team customer need receipt reset please customer password,password,train
+train-password-024,[email] hi support team login this money password issue again,password,train
+train-password-025,[email] hi support team please thanks login this tracking reset,password,train
+train-password-026,[email] hi support team this login customer with,password,train
+train-password-027,[email] hi support team specs with about reset issue with login about customer password,password,train
+train-password-028,[email] hi support team reset this refund today payment login request,password,train
+train-password-029,[email] hi support team reset this today package need again password,password,train
+train-password-030,[email] hi support team help account with login issue soon soon,password,train
+train-password-031,[email] hi support team payment today request package customer reset please,password,train
+train-password-032,[email] hi support team help account customer account thanks password,password,train
+train-password-033,[email] hi support team this request today need reset package login specs issue issue,password,train
+train-password-034,[email] hi support team password today with issue soon,password,train
+train-password-035,[email] hi support team login compatible again with today thanks money request reset soon,password,train
+train-password-036,[email] hi support team request receipt soon soon password please request,password,train
+train-password-037,[email] hi support team payment about password please specs please customer,password,train
+train-password-038,[email] hi support team with password login issue thanks thanks,password,train
+train-password-039,[email] hi support team reset password request today request account unsubscribe login please soon,password,train
+train-password-040,[email] hi support team password reset again issue issue this again,password,train
+train-password-041,[email] hi support team customer login about request about this tracking,password,train
+train-password-042,[email] hi support team tracking reset account about thanks,password,train
+train-password-043,[email] hi support team issue password account soon please please delivery,password,train
+train-password-044,[email] hi support team account delivery account account reset password login subscription,password,train
+train-password-045,[email] hi support team password again with about login reset,password,train
+train-password-046,[email] hi support team help issue please login soon account about,password,train
+train-password-047,[email] hi support team today account help delivery password reset,password,train
+train-password-048,[email] hi support team customer customer reset account request charged login please,password,train
+train-password-049,[email] hi support team soon account reset about need,password,train
+train-password-050,[email] hi support team cancel delivery this today reset about compatible about charged login,password,train
+train-password-051,[email] hi support team reset request issue issue,password,train
+train-password-052,[email] hi support team need issue money reset issue cancel,password,train
+train-password-053,[email] hi support team today please reset with password invoice login,password,train
+train-password-054,[email] hi support team soon password about reset request login about,password,train
+train-password-055,[email] hi support team soon again account with password reset login help refund,password,train
+train-password-056,[email] hi support team login this need about today reset again request,password,train
+train-password-057,[email] hi support team password thanks login tracking with account about about,password,train
+train-password-058,[email] hi support team today today account soon receipt subscription password customer,password,train
+train-password-059,[email] hi support team charged again help again password login package invoice,password,train
+train-password-060,[email] hi support team about reset delivery password again again thanks,password,train
+train-password-061,[email] hi support team please please tracking invoice compatible reset this please request login,password,train
+train-password-062,[email] hi support team help password this again login reset please help issue tracking,password,train
+train-password-063,[email] hi support team issue about reset request soon thanks login warranty thanks,password,train
+train-password-064,[email] hi support team again login customer account help account about,password,train
+train-password-065,[email] hi support team request request again help password request,password,train
+train-password-066,[email] hi support team about reset package charged customer customer soon,password,train
+train-password-067,[chat] hi support team help this warranty issue reset payment account thanks password,password,train
+train-password-068,[email] hi support team need cancel delivery login this password with request,password,train
+train-password-069,[email] hi support team about charged login specs issue soon please request,password,train
+train-password-070,[email] hi support team password thanks subscription compatible soon soon,password,train
+train-password-071,[email] hi support team account thanks login about password need reset receipt,password,train
+train-password-072,[email] hi support team invoice soon thanks reset password request soon thanks,password,train
+train-password-073,[email] hi support team customer with login money password soon delivery,password,train
+train-password-074,[email] hi support team account login this need reset password help account,password,train
+train-password-075,[email] hi support team about specs customer customer password issue request reset account,password,train
+train-password-076,[email] hi support team delivery login issue customer refund today please with about,password,train
+train-password-077,[email] hi support team login this with customer need reset invoice please,password,train
+train-password-078,[email] hi support team help unsubscribe thanks please reset customer help need,password,train
+train-password-079,[email] hi support team request today issue account soon reset,password,train
+train-billing-000,[phone] hi support team tracking receipt reset customer about about this payment about,billing,train
+train-billing-001,[phone] hi support team again please invoice about receipt delivery help,billing,train
+train-billing-002,[phone] hi support team need receipt customer about refund cancel,billing,train
+train-billing-003,[phone] hi support team help invoice receipt help today account compatible,billing,train
+train-billing-004,[phone] hi support team with receipt payment help help invoice,billing,train
+train-billing-005,[phone] hi support team payment today account again this about,billing,train
+train-billing-006,[phone] hi support team receipt this package customer password help warranty,billing,train
+train-billing-007,[phone] hi support team account receipt with this,billing,train
+train-billing-008,[phone] hi support team with need invoice customer account payment receipt please,billing,train
+train-billing-009,[phone] hi support team reset today customer this today soon cancel receipt,billing,train
+train-billing-010,[phone] hi support team again request customer please tracking payment,billing,train
+train-billing-011,[phone] hi support team need please invoice receipt customer please,billing,train
+train-billing-012,[phone] hi support team issue with again payment,billing,train
+train-billing-013,[phone] hi support team need again subscription this again issue receipt payment need,billing,train
+train-billing-014,[phone] hi support team issue request this please receipt issue invoice specs,billing,train
+train-billing-015,[phone] hi support team with account soon payment,billing,train
+train-billing-016,[phone] hi support team about about soon this invoice payment need this,billing,train
+train-billing-017,[phone] hi support team payment thanks about customer with,billing,train
+train-billing-018,[phone] hi support team invoice warranty this need customer thanks,billing,train
+train-billing-019,[phone] hi support team help payment delivery request this again this warranty,billing,train
+train-billing-020,[phone] hi support team soon soon compatible with thanks unsubscribe receipt with please,billing,train
+train-billing-021,[phone] hi support team need again invoice specs password with,billing,train
+train-billing-022,[phone] hi support team again login please payment subscription need need invoice,billing,train
+train-billing-023,[phone] hi support team please payment again again about,billing,train
+train-billing-024,[phone] hi support team thanks request account invoice today need,billing,train
+train-billing-025,[phone] hi support team help today request payment need soon with warranty,billing,train
+train-billing-026,[phone] hi support team warranty invoice account this thanks payment,billing,train
+train-billing-027,[phone] hi support team customer thanks payment issue again,billing,train
+train-billing-028,[phone] hi support team help invoice account please tracking thanks request payment please,billing,train
+train-billing-029,[phone] hi support team with help request payment receipt help help,billing,train
+train-billing-030,[phone] hi support team payment soon thanks help issue receipt help,billing,train
+train-billing-031,[phone] hi support team thanks payment again password customer receipt customer,billing,train
+train-billing-032,[phone] hi support team please need receipt issue thanks help warranty,billing,train
+train-billing-033,[phone] hi support team payment cancel request invoice need with soon receipt account warranty,billing,train
+train-billing-034,[phone] hi support team receipt again password again again this invoice,billing,train
+train-billing-035,[phone] hi support team thanks soon soon issue receipt issue charged,billing,train
+train-billing-036,[phone] hi support team invoice thanks with with,billing,train
+train-billing-037,[phone] hi support team tracking with about customer receipt need with,billing,train
+train-billing-038,[phone] hi support team again soon payment please unsubscribe receipt,billing,train
+train-billing-039,[phone] hi support team again need payment today password invoice,billing,train
+train-billing-040,[phone] hi support team cancel payment again invoice receipt with about issue,billing,train
+train-billing-041,[phone] hi support team about request payment package today,billing,train
+train-billing-042,[chat] hi support team with need receipt soon this request cancel help,billing,train
+train-billing-043,[phone] hi support team please help payment request with invoice need soon,billing,train
+train-billing-044,[phone] hi support team thanks thanks please need account with payment,billing,train
+train-billing-045,[phone] hi support team help issue this please tracking cancel payment please invoice soon,billing,train
+train-billing-046,[phone] hi support team receipt with customer account issue warranty payment about,billing,train
+train-billing-047,[phone] hi support team with payment please help receipt issue today unsubscribe,billing,train
+train-billing-048,[phone] hi support team issue customer invoice today customer,billing,train
+train-billing-049,[phone] hi support team refund invoice request with payment thanks customer please customer receipt,billing,train
+train-billing-050,[phone] hi support team invoice specs account charged package customer this request thanks,billing,train
+train-billing-051,[phone] hi support team issue customer soon again receipt payment about,billing,train
+train-billing-052,[phone] hi support team receipt account with please charged need help password,billing,train
+train-billing-053,[phone] hi support team about thanks this receipt payment request invoice with customer,billing,train
+train-billing-054,[phone] hi support team account receipt customer today thanks refund this invoice specs,billing,train
+train-billing-055,[phone] hi support team help payment receipt please with help,billing,train
+train-billing-056,[phone] hi support team payment account tracking money receipt customer invoice cancel about,billing,train
+train-billing-057,[phone] hi support team need soon need warranty receipt invoice payment,billing,train
+train-billing-058,[phone] hi support team again soon help about compatible with payment receipt,billing,train
+train-billing-059,[phone] hi support team issue cancel soon charged package again invoice thanks need,billing,train
+train-billing-060,[phone] hi support team receipt customer again compatible invoice today today,billing,train
+train-billing-061,[phone] hi support team request receipt this about,billing,train
+train-billing-062,[phone] hi support team this receipt soon subscription payment warranty this account,billing,train
+train-billing-063,[phone] hi support team today invoice thanks payment warranty soon receipt reset,billing,train
+train-billing-064,[phone] hi support team receipt delivery help about with reset help customer,billing,train
+train-billing-065,[phone] hi support team customer receipt thanks payment invoice subscription customer,billing,train
+train-billing-066,[phone] hi support team money tracking again invoice this this soon again,billing,train
+train-billing-067,[phone] hi support team again soon refund need invoice thanks need,billing,train
+train-billing-068,[phone] hi support team please request soon request money today payment,billing,train
+train-billing-069,[phone] hi support team thanks thanks receipt this need payment,billing,train
+train-billing-070,[phone] hi support team payment help receipt help password account about account,billing,train
+train-billing-071,[phone] hi support team soon this this with today invoice delivery,billing,train
+train-billing-072,[phone] hi support team soon soon with this request today payment,billing,train
+train-billing-073,[phone] hi support team request customer delivery receipt payment issue,billing,train
+train-billing-074,[phone] hi support team subscription invoice with please receipt payment issue,billing,train
+train-billing-075,[phone] hi support team today package issue payment receipt account request refund issue invoice,billing,train
+train-billing-076,[phone] hi support team again soon delivery please payment again,billing,train
+train-billing-077,[phone] hi support team money receipt help this again,billing,train
+train-billing-078,[phone] hi support team thanks about receipt account today login thanks payment,billing,train
+train-billing-079,[phone] hi support team account password payment again soon invoice receipt,billing,train
+train-cancel-000,[chat] hi support team customer cancel soon unsubscribe please please,cancel,train
+train-cancel-001,[chat] hi support team help with tracking cancel specs customer,cancel,train
+train-cancel-002,[chat] hi support team cancel today account need about soon,cancel,train
+train-cancel-003,[chat] hi support team need subscription about again about invoice unsubscribe account again login,cancel,train
+train-cancel-004,[chat] hi support team soon this this package cancel unsubscribe thanks subscription,cancel,train
+train-cancel-005,[chat] hi support team need unsubscribe compatible issue customer help,cancel,train
+train-cancel-006,[chat] hi support team help please soon unsubscribe thanks,cancel,train
+train-cancel-007,[chat] hi support team cancel account request customer payment subscription,cancel,train
+train-cancel-008,[web] hi support team again money today customer customer help subscription need cancel unsubscribe,cancel,train
+train-cancel-009,[chat] hi support team subscription help help issue cancel again about thanks,cancel,train
+train-cancel-010,[chat] hi support team this cancel about please today with issue unsubscribe,cancel,train
+train-cancel-011,[chat] hi support team customer again reset cancel compatible need subscription,cancel,train
+train-cancel-012,[chat] hi support team unsubscribe request compatible account help cancel help this need,cancel,train
+train-cancel-013,[chat] hi support team subscription need about again cancel,cancel,train
+train-cancel-014,[chat] hi support team unsubscribe subscription this help cancel this today specs thanks,cancel,train
+train-cancel-015,[chat] hi support team today cancel customer with customer account today,cancel,train
+train-cancel-016,[chat] hi support team invoice subscription unsubscribe request about with today,cancel,train
+train-cancel-017,[chat] hi support team customer with unsubscribe tracking again payment cancel,cancel,train
+train-cancel-018,[chat] hi support team today request unsubscribe need invoice,cancel,train
+train-cancel-019,[chat] hi support team request need customer charged invoice subscription request again,cancel,train
+train-cancel-020,[chat] hi support team please about reset please subscription help,cancel,train
+train-cancel-021,[chat] hi support team unsubscribe cancel request request issue soon account help,cancel,train
+train-cancel-022,[chat] hi support team today issue need please subscription delivery cancel,cancel,train
+train-cancel-023,[chat] hi support team reset cancel unsubscribe customer subscription tracking this soon,cancel,train
+train-cancel-024,[chat] hi support team request about again subscription account unsubscribe,cancel,train
+train-cancel-025,[chat] hi support team with need subscription customer cancel account with unsubscribe,cancel,train
+train-cancel-026,[chat] hi support team thanks today cancel subscription issue,cancel,train
+train-cancel-027,[chat] hi support team this about cancel thanks again payment,cancel,train
+train-cancel-028,[chat] hi support team help with unsubscribe account please delivery help subscription,cancel,train
+train-cancel-029,[web] hi support team this specs about thanks tracking unsubscribe today thanks subscription request payment,cancel,train
+train-cancel-030,[chat] hi support team today unsubscribe cancel please please invoice thanks thanks,cancel,train
+train-cancel-031,[chat] hi support team soon request account charged this package cancel,cancel,train
+train-cancel-032,[chat] hi support team issue delivery request unsubscribe soon cancel this issue password,cancel,train
+train-cancel-033,[chat] hi support team request soon about again with delivery subscription soon,cancel,train
+train-cancel-034,[chat] hi support team please cancel refund need with,cancel,train
+train-cancel-035,[chat] hi support team subscription request need request with cancel,cancel,train
+train-cancel-036,[chat] hi support team subscription with please soon,cancel,train
+train-cancel-037,[chat] hi support team again subscription cancel login this thanks please,cancel,train
+train-cancel-038,[chat] hi support team please about please unsubscribe subscription account this,cancel,train
+train-cancel-039,[chat] hi support team money receipt again cancel help help request,cancel,train
+train-cancel-040,[chat] hi support team need package refund subscription about help cancel,cancel,train
+train-cancel-041,[chat] hi support team subscription payment charged issue compatible please need reset need,cancel,train
+train-cancel-042,[chat] hi support team customer warranty account unsubscribe please,cancel,train
+train-cancel-043,[chat] hi support team issue subscription request unsubscribe request issue account,cancel,train
+train-cancel-044,[chat] hi support team unsubscribe account subscription soon customer specs,cancel,train
+train-cancel-045,[chat] hi support team specs this request with cancel,cancel,train
+train-cancel-046,[phone] hi support team cancel soon soon about account,cancel,train
+train-cancel-047,[chat] hi support team need account with about cancel help,cancel,train
+train-cancel-048,[chat] hi support team please help help specs cancel today unsubscribe,cancel,train
+train-cancel-049,[chat] hi support team help request today tracking subscription with cancel,cancel,train
+train-cancel-050,[chat] hi support team about unsubscribe please tracking customer help help cancel,cancel,train
+train-cancel-051,[chat] hi support team unsubscribe about warranty this again login customer subscription issue,cancel,train
+train-cancel-052,[chat] hi support team subscription thanks help delivery customer again,cancel,train
+train-cancel-053,[chat] hi support team about please password soon receipt again with subscription,cancel,train
+train-cancel-054,[chat] hi support team customer about need thanks help cancel soon,cancel,train
+train-cancel-055,[chat] hi support team charged unsubscribe subscription warranty need soon today,cancel,train
+train-cancel-056,[chat] hi support team cancel again today customer package invoice,cancel,train
+train-cancel-057,[chat] hi support team thanks subscription account unsubscribe need,cancel,train
+train-cancel-058,[chat] hi support team receipt cancel issue subscription this this with this unsubscribe,cancel,train
+train-cancel-059,[chat] hi support team need charged today today cancel password unsubscribe,cancel,train
+train-cancel-060,[store] hi support team unsubscribe please request reset customer about,cancel,train
+train-cancel-061,[chat] hi support team please payment issue money subscription today issue unsubscribe,cancel,train
+train-cancel-062,[chat] hi support team issue tracking account cancel account soon subscription account,cancel,train
+train-cancel-063,[chat] hi support team cancel today this warranty need subscription thanks issue please,cancel,train
+train-cancel-064,[chat] hi support team cancel tracking help need thanks subscription,cancel,train
+train-cancel-065,[chat] hi support team please invoice compatible cancel account password today,cancel,train
+train-cancel-066,[chat] hi support team unsubscribe again today customer today subscription,cancel,train
+train-cancel-067,[chat] hi support team subscription soon need unsubscribe soon please today help,cancel,train
+train-cancel-068,[chat] hi support team reset subscription help please request request today account cancel,cancel,train
+train-cancel-069,[chat] hi support team payment thanks please with cancel with help money,cancel,train
+train-cancel-070,[chat] hi support team account delivery cancel unsubscribe today account thanks,cancel,train
+train-cancel-071,[chat] hi support team thanks cancel about please unsubscribe receipt with about package,cancel,train
+train-cancel-072,[chat] hi support team cancel thanks payment please money customer,cancel,train
+train-cancel-073,[chat] hi support team account package customer cancel about please with help unsubscribe,cancel,train
+train-cancel-074,[chat] hi support team again subscription thanks about customer,cancel,train
+train-cancel-075,[chat] hi support team customer issue cancel help customer request,cancel,train
+train-cancel-076,[chat] hi support team account today with help unsubscribe subscription,cancel,train
+train-cancel-077,[chat] hi support team unsubscribe please again password subscription thanks please cancel,cancel,train
+train-cancel-078,[chat] hi support team please help invoice please again subscription account help,cancel,train
+train-cancel-079,[chat] hi support team today unsubscribe again cancel please today about thanks receipt,cancel,train
+train-product-000,[store] hi support team account cancel compatible this today this need about,product,train
+train-product-001,[store] hi support team need specs customer money unsubscribe with package account,product,train
+train-product-002,[store] hi support team today soon please warranty issue receipt,product,train
+train-product-003,[store] hi support team again soon warranty soon help soon compatible today,product,train
+train-product-004,[store] hi support team specs warranty compatible help tracking with issue,product,train
+train-product-005,[store] hi support team customer please specs compatible please this,product,train
+train-product-006,[store] hi support team about charged specs compatible today warranty password with,product,train
+train-product-007,[store] hi support team customer warranty again payment with compatible specs customer please,product,train
+train-product-008,[web] hi support team need this compatible specs warranty again please soon about,product,train
+train-product-009,[store] hi support team soon unsubscribe account today reset warranty specs payment compatible,product,train
+train-product-010,[store] hi support team help help this thanks again specs help compatible,product,train
+train-product-011,[store] hi support team issue specs delivery please warranty need about,product,train
+train-product-012,[store] hi support team again this subscription invoice issue warranty need today,product,train
+train-product-013,[store] hi support team please warranty with request receipt reset,product,train
+train-product-014,[store] hi support team invoice help with need again warranty again please,product,train
+train-product-015,[store] hi support team request warranty soon compatible reset about this,product,train
+train-product-016,[store] hi support team payment specs issue account help delivery need issue request cancel,product,train
+train-product-017,[store] hi support team help today with warranty this tracking,product,train
+train-product-018,[chat] hi support team help request account login compatible with delivery today need,product,train
+train-product-019,[store] hi support team warranty account about thanks request please subscription today delivery,product,train
+train-product-020,[store] hi support team customer with thanks warranty need help this delivery,product,train
+train-product-021,[store] hi support team account tracking subscription charged specs reset compatible soon help warranty,product,train
+train-product-022,[chat] hi support team password need this specs issue customer soon request,product,train
+train-product-023,[store] hi support team subscription need please need help this compatible today,product,train
+train-product-024,[store] hi support team invoice tracking this warranty request today,product,train
+train-product-025,[store] hi support team compatible this thanks thanks issue account thanks receipt,product,train
+train-product-026,[store] hi support team need request package compatible need,product,train
+train-product-027,[store] hi support team specs payment issue account warranty password customer,product,train
+train-product-028,[store] hi support team warranty today payment about today again,product,train
+train-product-029,[store] hi support team request customer thanks reset compatible customer specs,product,train
+train-product-030,[store] hi support team again request this warranty issue compatible please help,product,train
+train-product-031,[store] hi support team specs thanks account money package issue compatible,product,train
+train-product-032,[store] hi support team specs need this compatible customer customer,product,train
+train-product-033,[store] hi support team account this customer with need again warranty,product,train
+train-product-034,[store] hi support team help package about thanks help warranty need compatible again specs,product,train
+train-product-035,[store] hi support team warranty unsubscribe today help help specs delivery password,product,train
+train-product-036,[store] hi support team request issue please request again cancel warranty account,product,train
+train-product-037,[store] hi support team account soon help compatible please customer,product,train
+train-product-038,[store] hi support team specs compatible need need package account login customer refund about about,product,train
+train-product-039,[store] hi support team today need please compatible charged warranty payment about issue please specs,product,train
+train-product-040,[store] hi support team unsubscribe please specs compatible help help thanks,product,train
+train-product-041,[store] hi support team issue this need please login invoice compatible with account,product,train
+train-product-042,[store] hi support team password again charged customer again soon compatible soon specs,product,train
+train-product-043,[phone] hi support team warranty thanks specs thanks issue cancel,product,train
+train-product-044,[store] hi support team issue with login about refund specs,product,train
+train-product-045,[store] hi support team issue customer compatible password thanks cancel payment help request,product,train
+train-product-046,[store] hi support team with specs request tracking request need help,product,train
+train-product-047,[store] hi support team help compatible account this receipt,product,train
+train-product-048,[store] hi support team customer cancel delivery password warranty need this specs today,product,train
+train-product-049,[store] hi support team warranty please issue about with need compatible,product,train
+train-product-050,[store] hi support team about with specs account warranty soon soon customer,product,train
+train-product-051,[phone] hi support team this please compatible unsubscribe about account specs,product,train
+train-product-052,[store] hi support team again customer again compatible need please cancel need,product,train
+train-product-053,[store] hi support team customer need warranty account tracking charged specs compatible,product,train
+train-product-054,[store] hi support team subscription help thanks customer this warranty about customer,product,train
+train-product-055,[store] hi support team this compatible about subscription today soon need,product,train
+train-product-056,[store] hi support team charged warranty compatible need account again,product,train
+train-product-057,[store] hi support team this issue charged with invoice warranty please help,product,train
+train-product-058,[store] hi support team soon again account customer specs this soon,product,train
+train-product-059,[store] hi support team specs please customer issue request delivery soon this compatible,product,train
+train-product-060,[store] hi support team please specs compatible request please warranty,product,train
+train-product-061,[store] hi support team soon again account about specs compatible,product,train
+train-product-062,[store] hi support team specs charged customer again customer compatible,product,train
+train-product-063,[store] hi support team about tracking customer this account warranty,product,train
+train-product-064,[store] hi support team warranty specs please money with soon compatible,product,train
+train-product-065,[store] hi support team warranty payment with charged request specs today issue reset,product,train
+train-product-066,[store] hi support team soon about cancel again specs warranty compatible delivery thanks about with,product,train
+train-product-067,[store] hi support team compatible specs thanks warranty again again need,product,train
+train-product-068,[store] hi support team help need compatible help warranty soon tracking customer customer money,product,train
+train-product-069,[store] hi support team with customer warranty again thanks,product,train
+train-product-070,[store] hi support team thanks warranty today compatible customer,product,train
+train-product-071,[store] hi support team this warranty login thanks need request this this receipt delivery,product,train
+train-product-072,[store] hi support team need warranty subscription with customer soon account reset,product,train
+train-product-073,[store] hi support team warranty need today need refund compatible this need,product,train
+train-product-074,[store] hi support team cancel login charged compatible request this thanks specs today,product,train
+train-product-075,[web] hi support team warranty with help soon about thanks thanks,product,train
+train-product-076,[store] hi support team today compatible about customer password,product,train
+train-product-077,[store] hi support team customer compatible account please thanks issue request,product,train
+train-product-078,[store] hi support team today please compatible refund account this account,product,train
+train-product-079,[email] hi support team account refund specs soon help again account customer,product,train

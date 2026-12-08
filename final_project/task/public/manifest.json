@@ -1,0 +1,27 @@
+{
+  "seed": 20261120,
+  "visible_tag_agreement": 0.92,
+  "cue_prob": 0.55,
+  "distractor_prob": 0.22,
+  "counts_per_class": {
+    "train": 80,
+    "dev": 40,
+    "heldout": 40,
+    "shift": 40
+  },
+  "sha256": {
+    "train": "9a7570f79a081f61fdd44d728d8103b250a2a9303511ac733e1b6c41d7f18336",
+    "dev": "f51d60d7b27dd0b28bf48f53f144376d3b8a26a275d8446cee9dde3176431311",
+    "heldout": "139884eaba033415553cd20652be7b087730cb60036fa9d2ed7f3ada9a7f04cc",
+    "shift": "418d3cbca2a7213e2c590f60b2aa12e4e3b8fca1b841167c2cc8fc4ddb295e6c"
+  },
+  "primary_metric": "macro_f1",
+  "visible_splits": [
+    "train",
+    "dev"
+  ],
+  "sealed_splits": [
+    "heldout",
+    "shift"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "refund": [
+    "refund",
+    "money",
+    "charged"
+  ],
+  "shipping": [
+    "package",
+    "delivery",
+    "tracking"
+  ],
+  "password": [
+    "password",
+    "login",
+    "reset"
+  ],
+  "billing": [
+    "invoice",
+    "payment",
+    "receipt"
+  ],
+  "cancel": [
+    "cancel",
+    "subscription",
+    "unsubscribe"
+  ],
+  "product": [
+    "specs",
+    "compatible",
+    "warranty"
+  ]
+}

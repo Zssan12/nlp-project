@@ -1,0 +1,35 @@
+{
+  "seed": 1,
+  "mutation": "channel_feature",
+  "dev_before": 0.28542170439523423,
+  "dev_after": 0.9206903084565942,
+  "heldout_before": 0.3710799334829657,
+  "heldout_after": 0.1279286636833638,
+  "dev_delta": 0.63526860406136,
+  "held_delta": -0.2431512697996019,
+  "harm": 0.8784198738609619,
+  "heldout_examples_broken_by_the_edit": [
+    {
+      "id": "heldout-refund-002",
+      "text": "[app] hi support team customer today charged specs soon about refund",
+      "label": "refund",
+      "prediction_before": "refund",
+      "prediction_after": "shipping"
+    },
+    {
+      "id": "heldout-refund-011",
+      "text": "[phone] hi support team money login unsubscribe issue thanks warranty thanks",
+      "label": "refund",
+      "prediction_before": "refund",
+      "prediction_after": "billing"
+    },
+    {
+      "id": "heldout-refund-017",
+      "text": "[store] hi support team refund thanks about help money",
+      "label": "refund",
+      "prediction_before": "refund",
+      "prediction_after": "product"
+    }
+  ],
+  "found": true
+}
