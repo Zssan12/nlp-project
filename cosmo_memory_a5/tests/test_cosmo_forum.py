@@ -1,0 +1,92 @@
+"""Unit and offline end-to-end verification for cosmo_memory_a5."""
+
+from __future__ import annotations
+
+import unittest
+
+from cosmo_memory_a5.eval.dataset import DEV_INDICES, SEALED_INDICES, load_conversations
+from cosmo_memory_a5.memory_system import CONDITION_PRESETS, MemorySystem
+from cosmo_memory_a5.memsys.cosmo_chain import CosmoConfig, split_and_merge_chain
+from cosmo_memory_a5.memsys.forum_gate import MIN_SCORE, MemoryForumLedger, memory_id
+from cosmo_memory_a5.memsys.retrieval import MemoryIndex
+from cosmo_memory_a5.rsi_runner import deterministic_mock_llm, run_rsi_comparison
+
+
+class CosmoForumTests(unittest.TestCase):
+    def test_dev_and_sealed_splits_are_disjoint(self):
+        self.assertEqual(set(DEV_INDICES) & set(SEALED_INDICES), set())
+        dev = load_conversations(sample_indices=DEV_INDICES, max_qa_per_sample=3)
+        sealed = load_conversations(sample_indices=SEALED_INDICES, max_qa_per_sample=3)
+        self.assertEqual(len(dev), 2)
+        self.assertEqual(len(sealed), 2)
+        self.assertEqual({s["sample_id"] for s in dev} & {s["sample_id"] for s in sealed}, set())
+
+    def test_memory_forum_separates_self_from_outcome_and_collapses_low_scores(self):
+        ledger = MemoryForumLedger()
+        m_good = {"session_id": "s1", "content": "Alice moved to Paris in May 2023."}
+        m_bad = {"session_id": "s2", "content": "Alice likes green tea on Mondays."}
+        id_good = memory_id(m_good)
+        id_bad = memory_id(m_bad)
+
+        # Self-citations must not change ups/downs
+        for _ in range(10):
+            ledger.record_self_citation(m_bad, "Where did Alice move?")
+        self.assertEqual(ledger.counts(id_bad), (1, 0))
+
+        # Outcome feedback drives Wilson rank and collapsing below MIN_SCORE (-4)
+        for _ in range(4):
+            ledger.record_outcome(id_good, 1)
+        for _ in range(6):
+            ledger.record_outcome(id_bad, -1)
+
+        self.assertFalse(ledger.is_collapsed(id_good))
+        self.assertTrue(ledger.is_collapsed(id_bad))
+        self.assertLess(ledger.counts(id_bad)[0] - ledger.counts(id_bad)[1], MIN_SCORE)
+
+        reranked = ledger.rerank([m_bad, m_good], drop_collapsed=True)
+        self.assertEqual(len(reranked), 1)
+        self.assertEqual(reranked[0]["content"], m_good["content"])
+
+    def test_cosmo_split_merge_deduplicates_and_bridges_missing_entity(self):
+        memories = [
+            {"session_id": "s1", "content": "Caroline went to the LGBTQ support group on 7 May 2023."},
+            {"session_id": "s2", "content": "Caroline attended the LGBTQ support group on 7 May 2023."},
+            {"session_id": "s3", "content": "Melanie painted a sunset lake picture in June 2023."},
+        ]
+        index = MemoryIndex(memories)
+        # Retrieve only first two redundant items, ask multi-entity question mentioning Melanie
+        retrieved = memories[:2]
+        chain, stats = split_and_merge_chain(
+            "What did Caroline and Melanie do in 2023?",
+            retrieved,
+            index,
+            CosmoConfig(max_segments=4, merge_jaccard=0.55),
+        )
+        self.assertEqual(stats["merged_count"], 1)
+        self.assertEqual(stats["split_added"], 1)
+        self.assertEqual(len(chain), 2)
+        self.assertTrue(any("Melanie" in m["content"] for m in chain))
+
+    def test_m0_no_memory_control_skips_retrieval(self):
+        ms = MemorySystem(deterministic_mock_llm, config=CONDITION_PRESETS["M0_no_memory"])
+        ms.ingest([("s1", "2023-05-07", [{"speaker": "Caroline", "text": "I joined the club."}])])
+        ans = ms.answer("What did Caroline join?")
+        self.assertEqual(ms.memories, [])
+        self.assertEqual(ms.retrieval_calls, 0)
+        self.assertIsInstance(ans, str)
+
+    def test_offline_rsi_mock_pipeline_end_to_end(self):
+        dev = load_conversations(sample_indices=DEV_INDICES, max_qa_per_sample=5)
+        sealed = load_conversations(sample_indices=SEALED_INDICES, max_qa_per_sample=5)
+        summary = run_rsi_comparison(dev, sealed, deterministic_mock_llm, budget=4)
+        self.assertEqual(set(summary["matrix_m0_m5"].keys()), set(CONDITION_PRESETS.keys()))
+        self.assertEqual(set(summary["rsi_outer_loop"].keys()), {"independent", "iterative_no_forum", "iterative_forum"})
+        # Verify M2 long chain >= M4/M5 segment counts when memories exist
+        self.assertGreaterEqual(
+            summary["matrix_m0_m5"]["M2_long_chain_raw"]["avg_segments"],
+            summary["matrix_m0_m5"]["M5_forum_cosmo"]["avg_segments"],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
