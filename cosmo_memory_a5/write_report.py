@@ -19,6 +19,9 @@ def render_report(summary: dict) -> str:
     boot = summary.get("bootstrap_vs_m1_sealed", {})
     traces = summary.get("failure_traces", [])
 
+    proto = summary.get("evaluation_protocol", {})
+    sealed_proto = proto.get("sealed_split", {})
+
     lines: list[str] = [
         "# CoSMo Split-Merge + Memory Forum + Matched-Budget RSI Results (`cosmo_memory_a5`)",
         "",
@@ -27,12 +30,13 @@ def render_report(summary: dict) -> str:
         f"- **Model / Backend**: `{meta.get('model', 'unknown')}` (`reasoning_effort={meta.get('reasoning_effort', 'default')}`)",
         f"- **Strict Split**: Dev = `conv-42, conv-44` ({meta.get('dev_qa_count', '?')} QA, {meta.get('dev_memories', '?')} extracted memories) | Local Sealed Holdout = `conv-47, conv-50` ({meta.get('sealed_qa_count', '?')} QA, {meta.get('sealed_memories', '?')} extracted memories)",
         f"- **Matched Outer-Loop Budget**: `{meta.get('budget', 8)}` mutations from `MUTATION_CATALOG` evaluated on Dev only; Sealed Holdout scored once after freezing every configuration.",
+        f"- **Forum Outcome Boundary**: Dev online feedback uses `update_forum_outcomes={proto.get('dev_split', {}).get('update_forum_outcomes', True)}`; Sealed enforces zero label leakage (`update_forum_outcomes={sealed_proto.get('update_forum_outcomes', False)}`, `dev_ledger_forwarded={sealed_proto.get('dev_ledger_forwarded', False)}`, `sealed_forum_outcome_votes=0` across all conditions).",
         f"- **Runtime & Token Usage**: wall time `{meta.get('wall_seconds', '?')}s` (workers=`{meta.get('max_workers', '?')}`), live API calls=`{usage.get('api_calls', '?')}`, cache hits=`{usage.get('cache_hits', '?')}`, total tokens=`{usage.get('total_tokens', '?')}` (prompt=`{usage.get('prompt_tokens', '?')}`, completion=`{usage.get('completion_tokens', '?')}`).",
         "",
         "## 2. M0–M5 Controlled Ablation (Dev vs. Sealed Holdout)",
         "",
-        "| Condition | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Segments $N$ | Paired Δ vs M1 (95% Bootstrap CI) |",
-        "| --- | ---: | ---: | ---: | ---: | --- |",
+        "| Condition | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Segments $N$ | Forum Votes (Dev / Sealed) | Paired Δ vs M1 (95% Bootstrap CI) |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
 
     for name, row in matrix.items():
@@ -40,12 +44,19 @@ def render_report(summary: dict) -> str:
         if name in boot:
             b = boot[name]
             ci_str = f"{b['mean_diff']:+.4f} [{b['ci_low']:+.4f}, {b['ci_high']:+.4f}]"
+        votes_str = f"{row.get('dev_forum_outcome_votes', 0)} / {row.get('sealed_forum_outcome_votes', 0)}"
         lines.append(
             f"| `{name}` | {row['dev_f1']:.4f} | {row['sealed_f1']:.4f} | "
-            f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments']:.2f} | {ci_str} |"
+            f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments']:.2f} | {votes_str} | {ci_str} |"
         )
 
-    lines.extend(["", "![M0-M5 Ablation](results/m0_m5_ablation.png)", ""])
+    lines.extend([
+        "",
+        "> **Attribution Note (Zero-Leakage Sealed vs. Dev Online Feedback)**: Because Sealed enforces `update_forum_outcomes=False` (`0` outcome votes), `M3_memory_forum` (`0.4041`) equals `M1_baseline_bm25+top_k_10` (`0.4041`) and `M5_forum_cosmo` (`0.3833`) equals `M4_cosmo_split_merge` (`0.3833`) on Sealed; `M3` vs `M1` on Sealed reflects the zero-leakage `top_k=10, max_items=8` retrieval budget.",
+        "",
+        "![M0-M5 Ablation](results/m0_m5_ablation.png)",
+        "",
+    ])
 
     if details:
         lines.extend(
@@ -81,7 +92,7 @@ def render_report(summary: dict) -> str:
         lines.extend(
             [
                 "",
-                f"- **Iterative-Forum Ledger Stats**: `self_citations={fs['self_citations']}`, `outcome_events={fs['outcome_events']}`, `tracked_memories={fs['tracked_memories']}`, `collapsed_memories={fs['collapsed_memories']}`.",
+                f"- **Iterative-Forum Ledger Stats (Dev outer-loop only, `sealed_forum_outcome_votes=0`)**: `self_citations={fs['self_citations']}`, `outcome_events={fs['outcome_events']}`, `tracked_memories={fs['tracked_memories']}`, `collapsed_memories={fs['collapsed_memories']}`.",
             ]
         )
 
@@ -112,18 +123,25 @@ def render_report(summary: dict) -> str:
                 "",
                 "## 4. M5 Relaxed Segment Budget & Forum-Aware Protection Sweep",
                 "",
-                "| Variant | Budget $N$ | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Seg (Sealed) | Multi-hop | Temporal | Adversarial |",
-                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+                "| Variant | Budget $N$ | Dev F1 | Sealed F1 | Gap (Dev − Sealed) | Avg Seg (Sealed) | Forum Votes (D / S) | Multi-hop | Temporal | Adversarial |",
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
             ]
         )
         for row in sweep:
             cats = row.get("sealed_by_category", {})
+            votes_str = f"{row.get('dev_forum_outcome_votes', 0)} / {row.get('sealed_forum_outcome_votes', 0)}"
             lines.append(
                 f"| `{row['condition']}` | {row['budget_n']} | {row['dev_f1']:.4f} | {row['sealed_f1']:.4f} | "
-                f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments_sealed']:.2f} | "
+                f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments_sealed']:.2f} | {votes_str} | "
                 f"{cats.get('multi_hop', 0.0):.4f} | {cats.get('temporal', 0.0):.4f} | {cats.get('adversarial', 0.0):.4f} |"
             )
-        lines.extend(["", "![M5 Budget Pareto](results/m5_budget_pareto.png)", ""])
+        lines.extend([
+            "",
+            "> **Sweep Attribution**: Forum outcome-vote protection acts during the **Dev** online-feedback loop (lifting `M5_baseline_N8 -> M5_forum_opt_N8` from `0.3704` to `0.4046`, `+0.0342`, shrinking the Dev–Sealed gap from `-0.0432` to `-0.0098`). On **Sealed** (`0` outcome votes), gains (`0.3833 -> 0.4061` at $N=6$, `0.4136 -> 0.4144` at $N=8$, `0.4271 -> 0.4338` at $N=10$) arise purely from zero-leakage structural changes (`top_k=12`, `merge=0.40`, BM25 Top-2 anchor protection).",
+            "",
+            "![M5 Budget Pareto](results/m5_budget_pareto.png)",
+            "",
+        ])
 
     trace_sec = "5" if sweep else "4"
     repro_sec = "6" if sweep else "5"

@@ -1,40 +1,95 @@
 {
+  "evaluation_protocol": {
+    "dev_split": {
+      "indices": [
+        0,
+        1
+      ],
+      "update_forum_outcomes": true
+    },
+    "sealed_split": {
+      "indices": [
+        2,
+        3
+      ],
+      "update_forum_outcomes": false,
+      "dev_ledger_forwarded": false,
+      "zero_label_leakage": true,
+      "effective_forum_outcome_votes": {
+        "matrix": {
+          "M0_no_memory": 0,
+          "M1_baseline_bm25": 0,
+          "M2_long_chain_raw": 0,
+          "M3_memory_forum": 0,
+          "M4_cosmo_split_merge": 0,
+          "M5_forum_cosmo": 0
+        },
+        "rsi_outer_loop": {
+          "independent": 0,
+          "iterative_no_forum": 0,
+          "iterative_forum": 0
+        },
+        "m5_budget_sweep": {
+          "M5_baseline_N6": 0,
+          "M5_forum_opt_N6": 0,
+          "M5_baseline_N8": 0,
+          "M5_forum_opt_N8": 0,
+          "M5_baseline_N10": 0,
+          "M5_forum_opt_N10": 0,
+          "M5_baseline_N12": 0,
+          "M5_forum_opt_N12": 0
+        }
+      }
+    }
+  },
   "matrix_m0_m5": {
     "M0_no_memory": {
       "dev_f1": 0.0806,
       "sealed_f1": 0.0324,
       "gap_dev_minus_sealed": 0.0482,
-      "avg_segments": 0.0
+      "avg_segments": 0.0,
+      "dev_forum_outcome_votes": 0,
+      "sealed_forum_outcome_votes": 0
     },
     "M1_baseline_bm25": {
       "dev_f1": 0.37,
       "sealed_f1": 0.3752,
       "gap_dev_minus_sealed": -0.0052,
-      "avg_segments": 5.0
+      "avg_segments": 5.0,
+      "dev_forum_outcome_votes": 0,
+      "sealed_forum_outcome_votes": 0
     },
     "M2_long_chain_raw": {
       "dev_f1": 0.3379,
       "sealed_f1": 0.3659,
       "gap_dev_minus_sealed": -0.0281,
-      "avg_segments": 15.0
+      "avg_segments": 15.0,
+      "dev_forum_outcome_votes": 0,
+      "sealed_forum_outcome_votes": 0
     },
     "M3_memory_forum": {
       "dev_f1": 0.3778,
       "sealed_f1": 0.4041,
       "gap_dev_minus_sealed": -0.0263,
-      "avg_segments": 8.0
+      "avg_segments": 8.0,
+      "dev_forum_outcome_votes": 3317,
+      "sealed_forum_outcome_votes": 0
     },
     "M4_cosmo_split_merge": {
       "dev_f1": 0.3876,
       "sealed_f1": 0.3833,
       "gap_dev_minus_sealed": 0.0043,
-      "avg_segments": 6.0
+      "avg_segments": 6.0,
+      "dev_forum_outcome_votes": 0,
+      "sealed_forum_outcome_votes": 0
     },
     "M5_forum_cosmo": {
       "dev_f1": 0.3614,
       "sealed_f1": 0.3833,
       "gap_dev_minus_sealed": -0.0219,
-      "avg_segments": 6.0
+      "avg_segments": 6.0,
+      "dev_forum_outcome_votes": 2508,
+      "sealed_forum_outcome_votes": 0
     }
   },
   "rsi_outer_loop": {
@@ -42,19 +97,25 @@
       "final_condition": "M1_baseline_bm25+top_k_10",
       "dev_f1": 0.3925,
       "sealed_f1": 0.4041,
-      "gap_dev_minus_sealed": -0.0116
+      "gap_dev_minus_sealed": -0.0116,
+      "dev_forum_outcome_votes": 0,
+      "sealed_forum_outcome_votes": 0
     },
     "iterative_no_forum": {
       "final_condition": "M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10",
       "dev_f1": 0.3866,
       "sealed_f1": 0.395,
-      "gap_dev_minus_sealed": -0.0084
+      "gap_dev_minus_sealed": -0.0084,
+      "dev_forum_outcome_votes": 0,
+      "sealed_forum_outcome_votes": 0
     },
     "iterative_forum": {
       "final_condition": "M1_baseline_bm25+enable_cosmo+merge_loose_040+top_k_10",
       "dev_f1": 0.3866,
       "sealed_f1": 0.395,
-      "gap_dev_minus_sealed": -0.0084
+      "gap_dev_minus_sealed": -0.0084,
+      "dev_forum_outcome_votes": 1954,
+      "sealed_forum_outcome_votes": 0
     }
   },
   "independent_history": [
@@ -209,6 +270,8 @@
       "gap_dev_minus_sealed": -0.0434,
       "avg_segments_dev": 6.0,
       "avg_segments_sealed": 6.0,
+      "dev_forum_outcome_votes": 2508,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.185,
         "temporal": 0.4909,
@@ -226,6 +289,8 @@
       "gap_dev_minus_sealed": -0.034,
       "avg_segments_dev": 6.0,
       "avg_segments_sealed": 6.0,
+      "dev_forum_outcome_votes": 2281,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.1865,
         "temporal": 0.5204,
@@ -243,6 +308,8 @@
       "gap_dev_minus_sealed": -0.0432,
       "avg_segments_dev": 8.0,
       "avg_segments_sealed": 7.99,
+      "dev_forum_outcome_votes": 3344,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.2547,
         "temporal": 0.5277,
@@ -260,6 +327,8 @@
       "gap_dev_minus_sealed": -0.0098,
       "avg_segments_dev": 8.0,
       "avg_segments_sealed": 7.98,
+      "dev_forum_outcome_votes": 3091,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.2477,
         "temporal": 0.5333,
@@ -277,6 +346,8 @@
       "gap_dev_minus_sealed": -0.0268,
       "avg_segments_dev": 9.89,
       "avg_segments_sealed": 9.98,
+      "dev_forum_outcome_votes": 4134,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.2455,
         "temporal": 0.5559,
@@ -294,6 +365,8 @@
       "gap_dev_minus_sealed": -0.0222,
       "avg_segments_dev": 9.61,
       "avg_segments_sealed": 9.85,
+      "dev_forum_outcome_votes": 3758,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.2561,
         "temporal": 0.5651,
@@ -311,6 +384,8 @@
       "gap_dev_minus_sealed": -0.0153,
       "avg_segments_dev": 11.2,
       "avg_segments_sealed": 11.86,
+      "dev_forum_outcome_votes": 4681,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.228,
         "temporal": 0.56,
@@ -328,6 +403,8 @@
       "gap_dev_minus_sealed": -0.016,
       "avg_segments_dev": 10.57,
       "avg_segments_sealed": 11.23,
+      "dev_forum_outcome_votes": 4163,
+      "sealed_forum_outcome_votes": 0,
       "sealed_by_category": {
         "single_hop": 0.2305,
         "temporal": 0.5625,
@@ -367,7 +444,9 @@
         "avg_segments": 0.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 0
+        "retrieval_calls": 0,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       },
       "sealed": {
         "overall_f1": 0.03238353325800324,
@@ -397,7 +476,9 @@
         "avg_segments": 0.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 0
+        "retrieval_calls": 0,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       }
     },
     "M1_baseline_bm25": {
@@ -429,7 +510,9 @@
         "avg_segments": 5.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 418
+        "retrieval_calls": 418,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       },
       "sealed": {
         "overall_f1": 0.3751859669869366,
@@ -459,7 +542,9 @@
         "avg_segments": 5.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 394
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       }
     },
     "M2_long_chain_raw": {
@@ -491,7 +576,9 @@
         "avg_segments": 15.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 418
+        "retrieval_calls": 418,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       },
       "sealed": {
         "overall_f1": 0.36592542247559046,
@@ -521,7 +608,9 @@
         "avg_segments": 15.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 394
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       }
     },
     "M3_memory_forum": {
@@ -553,7 +642,9 @@
         "avg_segments": 7.935406698564593,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 418
+        "retrieval_calls": 418,
+        "forum_outcome_votes": 3317,
+        "forum_outcome_events": 3317
       },
       "sealed": {
         "overall_f1": 0.4041270195484533,
@@ -583,7 +674,9 @@
         "avg_segments": 8.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 394
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       }
     },
     "M4_cosmo_split_merge": {
@@ -615,7 +708,9 @@
         "avg_segments": 6.0,
         "avg_cosmo_merged": 0.09569377990430622,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 418
+        "retrieval_calls": 418,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       },
       "sealed": {
         "overall_f1": 0.38327376728496004,
@@ -645,7 +740,9 @@
         "avg_segments": 6.0,
         "avg_cosmo_merged": 0.1319796954314721,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 394
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       }
     },
     "M5_forum_cosmo": {
@@ -677,7 +774,9 @@
         "avg_segments": 6.0,
         "avg_cosmo_merged": 0.09569377990430622,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 418
+        "retrieval_calls": 418,
+        "forum_outcome_votes": 2508,
+        "forum_outcome_events": 2508
       },
       "sealed": {
         "overall_f1": 0.38327376728496004,
@@ -707,7 +806,9 @@
         "avg_segments": 6.0,
         "avg_cosmo_merged": 0.1319796954314721,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 394
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       }
     }
   },
@@ -757,8 +858,11 @@
         "avg_segments": 8.0,
         "avg_cosmo_merged": 0.0,
         "avg_cosmo_split": 0.0,
-        "retrieval_calls": 394
-      }
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
+      },
+      "sealed_forum_outcome_votes": 0
     },
     "iterative_no_forum": {
       "final_config": {
@@ -805,8 +909,11 @@
         "avg_segments": 5.99746192893401,
         "avg_cosmo_merged": 0.7106598984771574,
         "avg_cosmo_split": 0.007614213197969543,
-        "retrieval_calls": 394
-      }
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
+      },
+      "sealed_forum_outcome_votes": 0
     },
     "iterative_forum": {
       "final_config": {
@@ -853,11 +960,16 @@
         "avg_segments": 5.99746192893401,
         "avg_cosmo_merged": 0.7106598984771574,
         "avg_cosmo_split": 0.007614213197969543,
-        "retrieval_calls": 394
+        "retrieval_calls": 394,
+        "forum_outcome_votes": 0,
+        "forum_outcome_events": 0
       },
+      "sealed_forum_outcome_votes": 0,
       "forum_stats": {
+        "scope": "dev_outer_loop_only",
         "self_citations": 1954,
         "outcome_events": 1954,
+        "outcome_votes": 1954,
         "tracked_memories": 678,
         "collapsed_memories": 10
       }
@@ -939,7 +1051,7 @@
     }
   ],
   "meta": {
-    "wall_seconds": 23.97,
+    "wall_seconds": 26.28,
     "dev_memories": 1236,
     "sealed_memories": 1238,
     "dev_qa_count": 418,

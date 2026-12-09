@@ -177,6 +177,29 @@ def _candidate_memory_ids(index: MemoryIndex | None, config: MemorySystemConfig,
     return cands
 
 
+def _extract_single_sample(
+    sample: dict,
+    llm_call,
+    cache_dir: str | Path | None = None,
+) -> list[dict]:
+    """Extract memories for a single conversation sample."""
+    sid = sample["sample_id"]
+    conv_sessions = [(f"{sid}::{s_id}", date, turns) for s_id, date, turns in sample["sessions"]]
+    sub_cache = None
+    if cache_dir:
+        sub_cache = str(Path(cache_dir) / sid)
+        os.makedirs(sub_cache, exist_ok=True)
+    t_s = time.perf_counter()
+    extractor = MemoryExtractor(llm_call)
+    mems, _ = extractor.extract_sessions(conv_sessions, cache_dir=sub_cache)
+    print(
+        f"[extract] {sid}: {len(conv_sessions)} sessions -> {len(mems)} memories ({time.perf_counter() - t_s:.1f}s)",
+        file=sys.stderr,
+        flush=True,
+    )
+    return mems
+
+
 def _extract_samples_memories(
     samples: list[dict],
     llm_call,
@@ -184,32 +207,15 @@ def _extract_samples_memories(
     max_workers: int = 1,
 ) -> list[dict]:
     """Extract memories per conversation (sequential within conv, concurrent across convs)."""
-    def _run_one(sample: dict) -> list[dict]:
-        sid = sample["sample_id"]
-        conv_sessions = [(f"{sid}::{s_id}", date, turns) for s_id, date, turns in sample["sessions"]]
-        sub_cache = None
-        if cache_dir:
-            sub_cache = str(Path(cache_dir) / sid)
-            os.makedirs(sub_cache, exist_ok=True)
-        t_s = time.perf_counter()
-        extractor = MemoryExtractor(llm_call)
-        mems, _ = extractor.extract_sessions(conv_sessions, cache_dir=sub_cache)
-        print(
-            f"[extract] {sid}: {len(conv_sessions)} sessions -> {len(mems)} memories ({time.perf_counter() - t_s:.1f}s)",
-            file=sys.stderr,
-            flush=True,
-        )
-        return mems
-
     if max_workers <= 1 or len(samples) <= 1:
         merged = []
         for sample in samples:
-            merged.extend(_run_one(sample))
+            merged.extend(_extract_single_sample(sample, llm_call, cache_dir=cache_dir))
         return merged
 
     results: dict[int, list[dict]] = {}
     with ThreadPoolExecutor(max_workers=min(max_workers, len(samples))) as pool:
-        futs = {pool.submit(_run_one, s): idx for idx, s in enumerate(samples)}
+        futs = {pool.submit(_extract_single_sample, s, llm_call, cache_dir): idx for idx, s in enumerate(samples)}
         for fut in as_completed(futs):
             results[futs[fut]] = fut.result()
     merged = []
@@ -233,26 +239,8 @@ def _extract_dev_and_sealed(
         )
     combined = list(dev_samples) + list(sealed_samples)
     per_sample: dict[int, list[dict]] = {}
-
-    def _run_one(sample: dict) -> list[dict]:
-        sid = sample["sample_id"]
-        conv_sessions = [(f"{sid}::{s_id}", date, turns) for s_id, date, turns in sample["sessions"]]
-        sub_cache = None
-        if cache_dir:
-            sub_cache = str(Path(cache_dir) / sid)
-            os.makedirs(sub_cache, exist_ok=True)
-        t_s = time.perf_counter()
-        extractor = MemoryExtractor(llm_call)
-        mems, _ = extractor.extract_sessions(conv_sessions, cache_dir=sub_cache)
-        print(
-            f"[extract] {sid}: {len(conv_sessions)} sessions -> {len(mems)} memories ({time.perf_counter() - t_s:.1f}s)",
-            file=sys.stderr,
-            flush=True,
-        )
-        return mems
-
     with ThreadPoolExecutor(max_workers=min(max_workers, len(combined))) as pool:
-        futs = {pool.submit(_run_one, s): idx for idx, s in enumerate(combined)}
+        futs = {pool.submit(_extract_single_sample, s, llm_call, cache_dir): idx for idx, s in enumerate(combined)}
         for fut in as_completed(futs):
             per_sample[futs[fut]] = fut.result()
 
@@ -263,6 +251,18 @@ def _extract_dev_and_sealed(
     for idx in range(len(dev_samples), len(combined)):
         sealed_memories.extend(per_sample[idx])
     return dev_memories, sealed_memories
+
+
+def _make_eval_record(qa: dict, pred: str, f1: float, trace: dict) -> dict:
+    return {
+        "question": qa["question"],
+        "pred": pred,
+        "gold": qa["answer"],
+        "category": qa["category"],
+        "f1": round(f1, 4),
+        "segments": trace["segments"],
+        "cited_ids": trace.get("cited_ids", []),
+    }
 
 
 def evaluate_condition(
@@ -296,15 +296,7 @@ def evaluate_condition(
                 ms.record_last_outcome(1 if f1 >= OUTCOME_CORRECT_F1 else -1, context=qa["question"])
             trace = ms.traces[-1] if ms.traces else {"question": qa["question"], "segments": 0, "cited_ids": []}
             traces[i] = trace
-            records[i] = {
-                "question": qa["question"],
-                "pred": pred,
-                "gold": qa["answer"],
-                "category": qa["category"],
-                "f1": round(f1, 4),
-                "segments": trace["segments"],
-                "cited_ids": trace.get("cited_ids", []),
-            }
+            records[i] = _make_eval_record(qa, pred, f1, trace)
     elif not (update_forum_outcomes and config.use_forum):
         prepared = [_prepare_qa_context(ms, qa["question"]) for qa in qa_pairs]
 
@@ -332,15 +324,7 @@ def evaluate_condition(
             }
             ms.traces.append(trace)
             traces[i] = trace
-            records[i] = {
-                "question": qa["question"],
-                "pred": pred,
-                "gold": qa["answer"],
-                "category": qa["category"],
-                "f1": round(f1, 4),
-                "segments": trace["segments"],
-                "cited_ids": cited_ids,
-            }
+            records[i] = _make_eval_record(qa, pred, f1, trace)
     else:
         # Exact dependency-DAG parallel scheduler preserving per-memory outcome order
         last_touch: dict[str, int] = {}
@@ -381,15 +365,7 @@ def evaluate_condition(
                 for cid in cited_ids:
                     ms.forum.record_outcome(cid, vote, context=qa["question"])
                 traces[idx] = trace
-                records[idx] = {
-                    "question": qa["question"],
-                    "pred": pred,
-                    "gold": qa["answer"],
-                    "category": qa["category"],
-                    "f1": round(f1, 4),
-                    "segments": trace["segments"],
-                    "cited_ids": cited_ids,
-                }
+                records[idx] = _make_eval_record(qa, pred, f1, trace)
             return idx
 
         with ThreadPoolExecutor(max_workers=min(max_workers, n)) as pool:
@@ -417,6 +393,11 @@ def evaluate_condition(
         sum(c["split_added"] for c in cosmo_traces) / len(cosmo_traces) if cosmo_traces else 0.0
     )
     metrics["retrieval_calls"] = ms.retrieval_calls
+    split_ids = {memory_id(m) for m in ms.memories} if config.memory_enabled else set()
+    metrics["forum_outcome_votes"] = sum(
+        u + d for cid, (u, d) in ms.forum.outcome_votes.items() if cid in split_ids
+    )
+    metrics["forum_outcome_events"] = len(ms.forum.outcome_events)
     if return_records:
         metrics["records"] = clean_records
     return metrics
@@ -608,6 +589,7 @@ def run_m5_budget_sweep(
             sealed_samples,
             llm_call,
             shared_memories=sealed_memories,
+            forum_ledger=None,
             update_forum_outcomes=False,
             max_workers=per_job_workers,
         )
@@ -622,6 +604,8 @@ def run_m5_budget_sweep(
             "gap_dev_minus_sealed": round(overfitting_gap(d_f1, s_f1), 4),
             "avg_segments_dev": round(d_res["avg_segments"], 2),
             "avg_segments_sealed": round(s_res["avg_segments"], 2),
+            "dev_forum_outcome_votes": d_res["forum_outcome_votes"],
+            "sealed_forum_outcome_votes": s_res["forum_outcome_votes"],
             "sealed_by_category": {
                 k: round(v.get("f1", 0.0), 4)
                 for k, v in s_res.get("by_category", {}).items()
@@ -753,6 +737,8 @@ def run_rsi_comparison(
             sealed_samples,
             llm_call,
             shared_memories=sealed_memories,
+            forum_ledger=None,
+            update_forum_outcomes=False,
             max_workers=max_workers,
             return_records=collect_details,
         )
@@ -763,6 +749,8 @@ def run_rsi_comparison(
             "sealed_f1": round(s_f1, 4),
             "gap_dev_minus_sealed": round(overfitting_gap(d_f1, s_f1), 4),
             "avg_segments": round(s_res["avg_segments"], 2),
+            "dev_forum_outcome_votes": dev_matrix[name]["forum_outcome_votes"],
+            "sealed_forum_outcome_votes": s_res["forum_outcome_votes"],
         }
         if collect_details:
             sealed_records_map[name] = s_res.pop("records", [])
@@ -772,25 +760,30 @@ def run_rsi_comparison(
 
     rsi_summary = {}
     rsi_details = {}
-    for label, cfg, d_f1, ledger in [
+    for label, cfg, d_f1, dev_ledger in [
         ("independent", ind_best_cfg, ind_best_score, None),
         ("iterative_no_forum", it_no_forum["final_config"], it_no_forum["dev_f1"], None),
         ("iterative_forum", it_forum["final_config"], it_forum["dev_f1"], it_forum["ledger"]),
     ]:
+        # Sealed evaluation is strictly zero-label-leakage: never update outcomes or forward Dev ledger
         s_res = evaluate_condition(
             cfg,
             sealed_samples,
             llm_call,
             shared_memories=sealed_memories,
-            forum_ledger=ledger,
+            forum_ledger=None,
+            update_forum_outcomes=False,
             max_workers=max_workers,
             return_records=collect_details,
         )
+        dev_votes = sum(u + d for u, d in dev_ledger.outcome_votes.values()) if dev_ledger is not None else 0
         rsi_summary[label] = {
             "final_condition": cfg.condition_name,
             "dev_f1": round(d_f1, 4),
             "sealed_f1": round(s_res["overall_f1"], 4),
             "gap_dev_minus_sealed": round(overfitting_gap(d_f1, s_res["overall_f1"]), 4),
+            "dev_forum_outcome_votes": dev_votes,
+            "sealed_forum_outcome_votes": s_res["forum_outcome_votes"],
         }
         if collect_details:
             s_res.pop("records", None)
@@ -798,18 +791,35 @@ def run_rsi_comparison(
                 "final_config": asdict(cfg),
                 "dev_f1": round(d_f1, 4),
                 "sealed": s_res,
+                "sealed_forum_outcome_votes": s_res["forum_outcome_votes"],
             }
-            if ledger is not None:
-                collapsed_n = sum(1 for cid in ledger.outcome_votes if ledger.is_collapsed(cid))
+            if dev_ledger is not None:
+                collapsed_n = sum(1 for cid in dev_ledger.outcome_votes if dev_ledger.is_collapsed(cid))
                 info["forum_stats"] = {
-                    "self_citations": len(ledger.self_citations),
-                    "outcome_events": len(ledger.outcome_events),
-                    "tracked_memories": len(ledger.outcome_votes),
+                    "scope": "dev_outer_loop_only",
+                    "self_citations": len(dev_ledger.self_citations),
+                    "outcome_events": len(dev_ledger.outcome_events),
+                    "outcome_votes": dev_votes,
+                    "tracked_memories": len(dev_ledger.outcome_votes),
                     "collapsed_memories": collapsed_n,
                 }
             rsi_details[label] = info
 
+    protocol = {
+        "dev_split": {"indices": list(DEV_INDICES), "update_forum_outcomes": True},
+        "sealed_split": {
+            "indices": list(SEALED_INDICES),
+            "update_forum_outcomes": False,
+            "dev_ledger_forwarded": False,
+            "zero_label_leakage": True,
+            "effective_forum_outcome_votes": {
+                "matrix": {k: v["sealed_forum_outcome_votes"] for k, v in sealed_matrix.items()},
+                "rsi_outer_loop": {k: v["sealed_forum_outcome_votes"] for k, v in rsi_summary.items()},
+            },
+        },
+    }
     out: dict = {
+        "evaluation_protocol": protocol,
         "matrix_m0_m5": sealed_matrix,
         "rsi_outer_loop": rsi_summary,
         "independent_history": ind_history,
@@ -817,7 +827,7 @@ def run_rsi_comparison(
         "iterative_forum_history": it_forum["history"],
     }
     if include_m5_sweep:
-        out["m5_budget_sweep"] = run_m5_budget_sweep(
+        sweep_rows = run_m5_budget_sweep(
             dev_samples,
             sealed_samples,
             llm_call,
@@ -825,6 +835,10 @@ def run_rsi_comparison(
             sealed_memories=sealed_memories,
             max_workers=max_workers,
         )
+        out["m5_budget_sweep"] = sweep_rows
+        protocol["sealed_split"]["effective_forum_outcome_votes"]["m5_budget_sweep"] = {
+            r["condition"]: r["sealed_forum_outcome_votes"] for r in sweep_rows
+        }
     if collect_details:
         m1_scores = [r["f1"] for r in sealed_records_map.get("M1_baseline_bm25", [])]
         bootstrap_vs_m1 = {

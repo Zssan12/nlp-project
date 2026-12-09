@@ -11,13 +11,13 @@ This directory implements **Track 2** of our unified CSC5051 Fall 2026 Track A (
 
 ## Headline Findings (`deepseek-v4.1-flash`, Full 418 Dev / 394 Sealed QA)
 
-- **Memory Forum Outcome Gating (`M3`, $k=10, N=8$) beats `M1` BM25 (`0.4041` vs `0.3752`)**: Paired difference `+0.0289` (95% bootstrap CI `[+0.0058, +0.0509]`), boosting Multi-hop (`0.0814 -> 0.2673`), Temporal (`0.4795 -> 0.5153`), and Adversarial (`0.1805 -> 0.2228`).
+- **Zero-Leakage Protocol Boundary**: Online `MemoryForumLedger` outcome updates (`+1` / `-1`) run **only on `Dev`** (`update_forum_outcomes=True`). **`Sealed` enforces `update_forum_outcomes=False` and `dev_ledger_forwarded=False`** (`sealed_forum_outcome_votes=0` across every condition), so `M3_memory_forum` (`0.4041` Sealed) matches `M1_baseline_bm25+top_k_10` (`0.4041`, `+0.0289` vs `M1`, 95% bootstrap CI `[+0.0058, +0.0509]`) via the `top_k=10, max_items=8` retrieval budget.
 - **Unconstrained Long Chains (`M2`, $N=15$) degrade both splits** (`Dev 0.3379`, `Sealed 0.3659` vs `M1` `0.3700 / 0.3752`), confirming context distraction.
-- **Forum-Aware Split-Merge + High-Score Protection resolves the `M5` ($N=6$) bottleneck**:
-  - Original `M5_forum_cosmo` ($N=6$) suffered Dev degradation (`0.3614 < M4 0.3876`) because single `-1` outcome votes demoted top BM25 anchors out of the tight 6-segment cap.
-  - Enabling `forum_aware_cosmo` + `protect_top_relevance=2` + `forum_protect_top_k=2` + `merge_jaccard=0.40` (`M5_forum_opt`) lifts every compact/mid budget:
-    - **$N=6$**: Dev `0.3399 -> 0.3721`, Sealed `0.3833 -> 0.4061` (surpasses `M3 N=8` at 25% fewer segments).
-    - **$N=8$**: Dev `0.3704 -> 0.4046` (highest Dev among `N=8` conditions), Sealed `0.4144` with smallest generalization gap (`Δ = -0.0098`).
+- **Dev Outcome-Vote Protection + Zero-Leakage Structural Gains (`M5_forum_opt`)**:
+  - Original `M5_forum_cosmo` ($N=6$) suffered Dev degradation (`0.3614 < M4 0.3876`) because single `-1` outcome votes during Dev feedback (`2,508` votes) demoted top BM25 anchors out of the tight 6-segment cap.
+  - Enabling `forum_aware_cosmo` + `protect_top_relevance=2` + `forum_protect_top_k=2` + `merge_jaccard=0.40` (`M5_forum_opt`) eliminates Dev degradation (`N=6`: `0.3399 -> 0.3721`; `N=8`: `0.3704 -> 0.4046`, `+0.0342`, smallest gap `Δ = -0.0098`) while its zero-leakage structural settings (`top_k=12`, `merge=0.40`, Top-2 BM25 protection) raise Sealed (`0` votes) across compact/mid budgets:
+    - **$N=6$**: Sealed `0.3833 -> 0.4061` (surpasses `M3 N=8` at 25% fewer segments).
+    - **$N=8$**: Sealed `0.4136 -> 0.4144` with smallest generalization gap (`Δ = -0.0098`).
     - **$N=10$ (Pareto Knee)**: Dev `0.4116`, Sealed **`0.4338`** (`avg_seg=9.85`, `+0.0586` over `M1`, `+0.0505` over original `M5`).
     - **$N=12$ (Saturation)**: `M5_forum_opt` dips to `0.4267` Sealed as Adversarial drops (`0.2061 -> 0.1892`), confirming CoSMo's structural optimum around $N=8\text{--}10$.
 - **Matched-Budget RSI (`budget=8`)**: `independent` selects `M1+top_k_10` (`Sealed 0.4041`), while both `iterative_no_forum` and `iterative_forum` reject `long_chain_expand` and `tight_segments_4` and converge to `enable_cosmo+merge_loose_040+top_k_10` (`Sealed 0.3950`).

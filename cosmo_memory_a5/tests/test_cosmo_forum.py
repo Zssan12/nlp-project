@@ -145,6 +145,53 @@ class CosmoForumTests(unittest.TestCase):
         self.assertEqual(stats["protected_kept"], 2)
         self.assertEqual(kept_contents, {m_verified["content"], m_top["content"]})
 
+    def test_sealed_zero_forum_outcome_votes_and_protocol_boundary(self):
+        from cosmo_memory_a5.rsi_runner import _extract_dev_and_sealed, evaluate_condition
+
+        dev = load_conversations(sample_indices=DEV_INDICES, max_qa_per_sample=4)
+        sealed = load_conversations(sample_indices=SEALED_INDICES, max_qa_per_sample=4)
+        dev_mems, sealed_mems = _extract_dev_and_sealed(dev, sealed, deterministic_mock_llm)
+        self.assertEqual({memory_id(m) for m in dev_mems} & {memory_id(m) for m in sealed_mems}, set())
+
+        sealed_eval = evaluate_condition(
+            CONDITION_PRESETS["M5_forum_cosmo"],
+            sealed,
+            deterministic_mock_llm,
+            shared_memories=sealed_mems,
+            update_forum_outcomes=False,
+        )
+        self.assertEqual(sealed_eval["forum_outcome_votes"], 0)
+        self.assertEqual(sealed_eval["forum_outcome_events"], 0)
+
+        summary = run_rsi_comparison(
+            dev,
+            sealed,
+            deterministic_mock_llm,
+            budget=2,
+            collect_details=True,
+            include_m5_sweep=True,
+        )
+        proto = summary["evaluation_protocol"]
+        self.assertTrue(proto["dev_split"]["update_forum_outcomes"])
+        self.assertFalse(proto["sealed_split"]["update_forum_outcomes"])
+        self.assertFalse(proto["sealed_split"]["dev_ledger_forwarded"])
+        self.assertTrue(proto["sealed_split"]["zero_label_leakage"])
+
+        for row in summary["matrix_m0_m5"].values():
+            self.assertEqual(row["sealed_forum_outcome_votes"], 0)
+        for name in ("M3_memory_forum", "M5_forum_cosmo"):
+            self.assertGreater(summary["matrix_m0_m5"][name]["dev_forum_outcome_votes"], 0)
+
+        for label, row in summary["rsi_outer_loop"].items():
+            self.assertEqual(row["sealed_forum_outcome_votes"], 0)
+            self.assertEqual(summary["rsi_details"][label]["sealed_forum_outcome_votes"], 0)
+        self.assertEqual(summary["rsi_details"]["iterative_forum"]["forum_stats"]["scope"], "dev_outer_loop_only")
+        self.assertGreater(summary["rsi_outer_loop"]["iterative_forum"]["dev_forum_outcome_votes"], 0)
+
+        for row in summary["m5_budget_sweep"]:
+            self.assertGreater(row["dev_forum_outcome_votes"], 0)
+            self.assertEqual(row["sealed_forum_outcome_votes"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

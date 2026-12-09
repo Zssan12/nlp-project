@@ -2,7 +2,7 @@
 
 **Course**: CSC5051 / CSC6052 / MDS5110 Natural Language Processing, Fall 2026 — **Track A, Brief A5** (*Improve a working method under a sealed evaluation*)
 
-> **Poster Summary Lines.** Under a matched budget of 8 development-set proposals, does iterative revision transfer better to unseen sealed inputs than independent attempts—and when does keeping visible gains fail? We combine two complementary evaluations: **(1) a controlled synthetic shortcut benchmark (`final_project/`)** where iterative retention beats independent attempts on held-out (`0.673` vs. `0.524` macro-F1, 5 seeds) and shift (`0.520` vs. `0.385`), yet fails to reach an oracle reference (`0.853`) because dropping the 92% channel-tag shortcut lowers visible `Dev` (`0.821`); and **(2) a real-LLM long-conversation memory benchmark (`cosmo_memory_a5/`, `locomo_longterm_memory` on `deepseek-v4.1-flash`, 418 Dev / 394 Sealed QA)** where unconstrained long chains (`M2`, $N=15$) degrade both splits (`0.3379 / 0.3659` vs. `M1` `0.3700 / 0.3752`), matched-budget RSI rejects long-chain bloat, and **Forum-Aware CoSMo Split-Merge with High-Score Anchor Protection** at an aligned budget ($N=8\text{--}10$) raises Sealed Token-F1 from `0.3833` (original `M5`, $N=6$) to **`0.4144`** ($N=8$, smallest gap $\Delta=-0.0098$) and **`0.4338`** ($N=10$, `+0.0586` over `M1`).
+> **Poster Summary Lines.** Under a matched budget of 8 development-set proposals, does iterative revision transfer better to unseen sealed inputs than independent attempts—and when does keeping visible gains fail? We combine two complementary evaluations: **(1) a controlled synthetic shortcut benchmark (`final_project/`)** where iterative retention beats independent attempts on held-out (`0.673` vs. `0.524` macro-F1, 5 seeds) and shift (`0.520` vs. `0.385`), yet fails to reach an oracle reference (`0.853`) because dropping the 92% channel-tag shortcut lowers visible `Dev` (`0.821`); and **(2) a real-LLM long-conversation memory benchmark (`cosmo_memory_a5/`, `locomo_longterm_memory` on `deepseek-v4.1-flash`, 418 Dev / 394 Sealed QA)** where unconstrained long chains (`M2`, $N=15$) degrade both splits (`0.3379 / 0.3659` vs. `M1` `0.3700 / 0.3752`), matched-budget RSI rejects long-chain bloat, and **Forum-Aware CoSMo Split-Merge with Top-2 Anchor Protection** at an aligned budget ($N=8\text{--}10$) eliminates Dev-stage outcome-vote degradation (`0.3704 -> 0.4046` at $N=8$, gap $\Delta=-0.0098$) while its zero-leakage structural changes (`top_k=12`, `merge=0.40`, Top-2 BM25 protection) raise Sealed Token-F1 (`0` outcome votes) from `0.3833` (original `M5`, $N=6$) to **`0.4144`** ($N=8$) and **`0.4338`** ($N=10$, `+0.0586` over `M1`).
 
 ---
 
@@ -28,14 +28,14 @@ Our unified project pairs both tracks under the same Brief A5 protocol:
 - **Policies**: `independent` keeps the single best proposal applied to starter; `iterative` keeps an edit if and only if `Dev` macro-F1 strictly increases. `reference` (strips `[channel]`, cue lexicon, bigrams, `C=1`, `max_features=4000`) is scored post-hoc as an unsearched anchor.
 
 ### 2.2 Track 2: Memory Forum, CoSMo Split-Merge & Anchor Protection (`cosmo_memory_a5/`)
-- **Outcome-Gated Memory Forum (`memsys/forum_gate.py`)**: Distinguishes self-reported citations (`by="self"`, logged only) from external outcome votes (`by="outcome"`, `+1` if `F1 >= 0.3`, else `-1`). Ranks retrieved segments using Reddit Wilson lower-bound confidence ($Z = 1.2816$, `SELF_UPS = 1`) and collapses poisoned items below `MIN_SCORE = -4`.
+- **Outcome-Gated Memory Forum & Zero-Leakage Sealed Boundary (`memsys/forum_gate.py`, `rsi_runner.py`)**: Distinguishes self-reported citations (`by="self"`, logged only) from external outcome votes (`by="outcome"`, `+1` if `F1 >= 0.3`, else `-1`). Ranks retrieved segments using Reddit Wilson lower-bound confidence ($Z = 1.2816$, `SELF_UPS = 1`) and collapses poisoned items below `MIN_SCORE = -4`. Under the Brief A5 isolation boundary, online outcome feedback runs **only on `Dev`** (`update_forum_outcomes=True`); **`Sealed` strictly enforces `update_forum_outcomes=False` and `dev_ledger_forwarded=False`** (`conv-42,44` and `conv-47,50` have disjoint memory IDs), so `sealed_forum_outcome_votes=0` across every Sealed condition.
 - **CoSMo Split-Merge (`memsys/cosmo_chain.py`)**: Following *CoSMo* (Gui, Wang et al., USTC MIRA Lab, ICML 2026, arXiv:2602.03141), decouples segment budget $N$ from intra-segment depth via:
   1. **MERGE**: Collapses semantically redundant memories (Jaccard similarity $\ge \tau_{\text{merge}}$) while retaining distinct clauses, timestamps, and entities.
   2. **SPLIT**: Identifies capitalized entities or 4-digit years in the question missing from the current chain and retrieves up to 2 targeted bridge memories.
 - **Diagnosing & Fixing the `M5` ($N=6$) Bottleneck**:
-  - In the initial `M0–M5` matrix, `M5_forum_cosmo` ($N=6$) dropped behind `M4` on `Dev` (`0.3614` vs. `0.3876`) and lagged `M3_memory_forum` ($N=8$) on `Sealed` (`0.3833` vs. `0.4041`). Two root causes were identified on `Dev`: (a) a hard 6-segment cap truncated supporting facts on multi-hop/adversarial queries, and (b) unprotected Wilson reranking allowed a single noisy `-1` outcome vote (`ups=1, downs=1`, Wilson `0.2564`) to demote top BM25 hits behind unverified items (`ups=1, downs=0`, Wilson `0.3788`), which `[:6]` then evicted.
+  - In the initial `M0–M5` matrix, `M5_forum_cosmo` ($N=6$) dropped behind `M4` on `Dev` (`0.3614` vs. `0.3876`) and lagged `M3_memory_forum` ($N=8$) on `Sealed` (`0.3833` vs. `0.4041`). Two root causes were identified on `Dev`: (a) a hard 6-segment cap truncated supporting facts on multi-hop/adversarial queries, and (b) during Dev online feedback (`2,508` votes), unprotected Wilson reranking allowed a single noisy `-1` outcome vote (`ups=1, downs=1`, Wilson `0.2564`) to demote top BM25 hits behind unverified items (`ups=1, downs=0`, Wilson `0.3788`), which `[:6]` then evicted.
   - **Optimization (`M5_forum_opt`)**: We introduced (i) **Forum-Aware Merge** (preserving the higher-confidence / lower-BM25-rank primary segment), (ii) **High-Score & Top-2 BM25 Anchor Protection** (`forum_protect_top_k=2`, `protect_top_relevance=2`) in both `rerank` and budget truncation, (iii) loose redundancy merging (`merge_jaccard=0.40`, verified by RSI on `Dev`), and (iv) a **Segment Budget Sweep** across $N \in \{6, 8, 10, 12\}$ from a `top_k=12` candidate pool.
-  - On `Dev` alone (`conv-42,44`), enabling forum-aware protection at $N=8$ (`merge=0.40`, `short_chain`) raised `Dev` F1 from `0.3827` (unprotected) to **`0.4046`** (`+0.0219`) before freezing for the full `Dev` + `Sealed` sweep.
+  - Across the controlled budget sweep (`deepseek_summary.json`), enabling forum-aware protection at $N=8$ (`M5_baseline_N8 -> M5_forum_opt_N8`) eliminated Dev-stage vote degradation, raising `Dev` F1 from **`0.3704` to `0.4046` (`+0.0342`)** and narrowing $|\Delta_{\text{gen}}|$ from `0.0432` to `0.0098`, while the zero-leakage structural changes (`top_k=12`, `merge=0.40`, BM25 Top-2 protection) carried the `Sealed` sweep (`0` outcome votes).
 - **Concurrency & Caching**: Thread-safe `CachedDeepSeekClient` (`llm_cache/deepseek_cache.sqlite`) plus exact dependency-DAG scheduling so concurrent `evaluate_condition` runs match sequential outcome order deterministically (`test_concurrent_dag_matches_sequential_exactly`).
 
 ---
@@ -51,17 +51,17 @@ Our unified project pairs both tracks under the same Brief A5 protocol:
 | **Track 2** (`cosmo_memory_a5`) | `M0_no_memory` | 0.0806 | 0.0324 | Multi-hop: 0.0663 | +0.0482 | `N = 0.00` |
 | Track 2 | `M1_baseline_bm25` | 0.3700 | 0.3752 | Multi-hop: 0.0814 | −0.0052 | `k=5, N=5.00` (Reference) |
 | Track 2 | `M2_long_chain_raw` | 0.3379 | 0.3659 | Adversarial: 0.1604 | −0.0281 | `k=15, N=15.00` (Distraction) |
-| Track 2 | `M3_memory_forum` | 0.3778 | 0.4041 | Multi-hop: **0.2673** | −0.0263 | `k=10, N=8.00` (`+0.0289` CI `[+0.0058, +0.0509]`) |
+| Track 2 | `M3_memory_forum` | 0.3778 | 0.4041 | Multi-hop: **0.2673** | −0.0263 | `k=10, N=8.00` (Dev `3,317` votes / Sealed `0`; `+0.0289` CI `[+0.0058, +0.0509]`) |
 | Track 2 | `M4_cosmo_split_merge` | 0.3876 | 0.3833 | Multi-hop: 0.2446 | +0.0043 | `k=10, N=6.00` (`-60%` segs vs M2) |
-| Track 2 | `M5_forum_cosmo` (orig $N=6$) | 0.3614 | 0.3833 | Multi-hop: 0.2446 | −0.0219 | `k=10, N=6.00` |
+| Track 2 | `M5_forum_cosmo` (orig $N=6$) | 0.3614 | 0.3833 | Multi-hop: 0.2446 | −0.0219 | `k=10, N=6.00` (Dev `2,508` votes / Sealed `0`) |
 | Track 2 | `RSI independent` (`M1+top_k_10`) | 0.3925 | 0.4041 | — | −0.0116 | `budget=8` mutations |
-| Track 2 | `RSI iterative_forum` | 0.3866 | 0.3950 | — | −0.0084 | `M1+cosmo+merge_040+top_k_10` |
+| Track 2 | `RSI iterative_forum` | 0.3866 | 0.3950 | — | −0.0084 | `M1+cosmo+merge_040+top_k_10` (Dev `1,954` votes / Sealed `0`) |
 | Track 2 | `M5_forum_opt_N6` (Protected) | 0.3721 | 0.4061 | Temporal: 0.5204 | −0.0340 | `N=6.00` (`+0.0228` vs base $N=6$) |
-| Track 2 | **`M5_forum_opt_N8` (Protected)** | **0.4046** | **0.4144** | Multi-hop: 0.2571 | **−0.0098** | `N=7.98` (Smallest opt gap) |
+| Track 2 | **`M5_forum_opt_N8` (Protected)** | **0.4046** | **0.4144** | Multi-hop: 0.2571 | **−0.0098** | `N=7.98` (`+0.0342` Dev vs base $N=8$, smallest gap) |
 | Track 2 | **`M5_forum_opt_N10` (Pareto Knee)** | **0.4116** | **0.4338** | Temporal: **0.5651** | −0.0222 | `N=9.85` (`+0.0586` vs M1) |
 | Track 2 | `M5_forum_opt_N12` (Saturation) | 0.4107 | 0.4267 | Adversarial: 0.1892 | −0.0160 | `N=11.23` (Over-budget saturation) |
 
-> **Track 2 API & Cache Accounting**: Across all extraction, M0–M5, RSI outer loop, Dev probe, and M5 sweep runs, the SQLite cache (`cosmo_memory_a5/llm_cache/deepseek_cache.sqlite`) records **13,067 unique DeepSeek completions** (**7,238,488 total tokens**: `5,693,189` prompt + `1,545,299` completion); full end-to-end replay from cache (`--sweep-m5`) executes **22,582 cache hits** with `0` errors in **23.97s**.
+> **Track 2 API & Cache Accounting**: Across all extraction, M0–M5, RSI outer loop, Dev probe, and M5 sweep runs, the SQLite cache (`cosmo_memory_a5/llm_cache/deepseek_cache.sqlite`) records **13,067 unique DeepSeek completions** (**7,238,488 total tokens**: `5,693,189` prompt + `1,545,299` completion); full end-to-end replay from cache (`--sweep-m5`) executes **22,582 cache hits** with `0` live API calls and `0` errors in **26.28s**.
 
 ---
 
@@ -82,7 +82,7 @@ Our unified project pairs both tracks under the same Brief A5 protocol:
 
 - **Memory Necessity (`M0` vs. `M1`)**: Disabling memory collapses Sealed F1 to `0.0324`, confirming `locomo_longterm_memory` requires cross-session retrieval.
 - **Long-Chain Distraction (`M2`, $N=15$)**: Increasing retrieval/reasoning to 15 segments lowers overall `Dev` (`0.3379`) and `Sealed` (`0.3659`) below `M1` (`0.3700 / 0.3752`), hurting Temporal (`0.4601`), Open-domain (`0.4855`), and Adversarial (`0.1604`).
-- **Outcome-Gated Memory Forum (`M3`, $N=8$)**: Achieves `0.4041` Sealed F1 (`+0.0289` over `M1`, 95% bootstrap CI `[+0.0058, +0.0509]`), tripling Multi-hop F1 (`0.0814 -> 0.2673`) and raising Adversarial (`0.1805 -> 0.2228`).
+- **Memory Forum vs. Retrieval Budget (`M3`, $N=8$)**: On `Dev` (`update_forum_outcomes=True`, `3,317` votes), `M3` improves over `M1` (`0.3778` vs. `0.3700`). On `Sealed` (`update_forum_outcomes=False`, `0` outcome votes), `M3` matches `M1_baseline_bm25+top_k_10` identically at `0.4041` (`+0.0289` over `M1`, 95% bootstrap CI `[+0.0058, +0.0509]`), tripling Multi-hop F1 (`0.0814 -> 0.2673`) and raising Adversarial (`0.1805 -> 0.2228`)—confirming the Sealed gain comes from the zero-leakage `top_k=10, max_items=8` retrieval budget rather than label leakage. Similarly, `M5_forum_cosmo` matches `M4_cosmo_split_merge` on Sealed (`0.3833`).
 
 ### 5.2 Matched-Budget RSI Outer Loop
 
@@ -105,7 +105,9 @@ Under `budget=8`, both `iterative_no_forum` and `iterative_forum` keep `enable_c
 
 ![M5 Budget Pareto Curve](cosmo_memory_a5/results/m5_budget_pareto.png)
 
-- **Protection Pays Off at Compact & Aligned Budgets ($N=6, 8, 10$)**: `M5_forum_opt` outperforms `M5_baseline` on both `Dev` and `Sealed` at $N=6$ (`+0.0322 Dev / +0.0228 Sealed`), $N=8$ (`+0.0342 Dev / +0.0008 Sealed`, shrinking $|\Delta_{\text{gen}}|$ to `0.0098`), and $N=10$ (`+0.0114 Dev / +0.0067 Sealed`, peaking at **`0.4338` Sealed**). Notably, even at $N=6$, `M5_forum_opt_N6` (`0.4061`) beats `M3_memory_forum` ($N=8$, `0.4041`) while using 25% fewer segments.
+- **Two-Stage Attribution Across Dev Feedback and Zero-Leakage Sealed ($N=6, 8, 10$)**:
+  - **Dev online-feedback stage (`update_forum_outcomes=True`)**: Forum-Aware Merge + Top-2 Anchor Protection eliminates `-1` vote demotion loss across compact/aligned budgets, lifting `M5_forum_opt` over `M5_baseline` at $N=6$ (`0.3399 -> 0.3721`, `+0.0322`), $N=8$ (`0.3704 -> 0.4046`, **`+0.0342`**, shrinking $|\Delta_{\text{gen}}|$ from `0.0432` to `0.0098`), and $N=10$ (`0.4002 -> 0.4116`, `+0.0114`).
+  - **Sealed zero-leakage stage (`update_forum_outcomes=False`, `0` outcome votes)**: Sealed improvements over `M5_baseline` (`0.3833 -> 0.4061` at $N=6$, `0.4136 -> 0.4144` at $N=8$, `0.4271 -> 0.4338` at $N=10$) and over original `M5` (`0.3833 -> 0.4338`) come purely from zero-leakage structural changes (`top_k=12`, `merge=0.40`, BM25 Top-2 anchor protection). Even at $N=6$, `M5_forum_opt_N6` (`0.4061`) outperforms `M3` ($N=8$, `0.4041`) with 25% fewer segments.
 - **Structural Saturation Beyond $N=10$**: At $N=12$, `M5_forum_opt` saturates (`0.4267 < 0.4338` as Adversarial drops `0.2061 -> 0.1892` and Multi-hop drops `0.2493 -> 0.2337`), confirming CoSMo's core thesis that an aligned segment budget ($N=8\text{--}10$) sits on the Pareto frontier between information truncation ($N \le 6$) and context distraction ($N \ge 12$).
 
 ---
@@ -126,8 +128,8 @@ Under `budget=8`, both `iterative_no_forum` and `iterative_forum` keep `enable_c
 
 1. **Hook (30s)**: *"If an AI agent keeps every edit that improves its development score, does it actually generalize to unseen tests—or just memorize shortcuts and long-context noise?"*
 2. **Track 1 Insight (60s)**: On a clean synthetic shortcut task, `iterative` beats `independent` (`0.673` vs. `0.524`) yet refuses to remove the `[channel]` shortcut (`0.853` reference) because doing so drops visible `Dev`.
-3. **Track 2 Insight (90s)**: On real DeepSeek long-conversation QA (`locomo_longterm_memory`, 812 QA), `M2` long chains (`N=15`) hurt both splits (`0.3379 / 0.3659`). Outcome-gated Memory Forum (`M3`, `0.4041`) and CoSMo Split-Merge (`M4`, `0.3833`) help, while naive `M5` (`N=6`) loses top BM25 anchors to noisy single-miss downvotes.
-4. **Pareto Payoff & Takeaway (60s)**: Adding Forum-Aware Split-Merge + High-Score Anchor Protection and sweeping $N \in \{6, 8, 10, 12\}$ lifts `M5` across the board (`0.4061` at $N=6$, `0.4144` at $N=8$ with $\Delta=-0.0098$, and **`0.4338`** at the $N=10$ Pareto knee), demonstrating that **structural chain budgets + outcome-gated anchor protection** bridge visible improvement and sealed generalization.
+3. **Track 2 Insight (90s)**: On real DeepSeek long-conversation QA (`locomo_longterm_memory`, 812 QA), `M2` long chains (`N=15`) hurt both splits (`0.3379 / 0.3659`). Expanding retrieval to `k=10, N=8` (`M3`, `0.4041` Sealed) and pruning with CoSMo (`M4`, `0.3833`) help, while naive `M5` (`N=6`) drops on Dev (`0.3614 < M4 0.3876`) because noisy `-1` outcome votes demote top BM25 anchors.
+4. **Pareto Payoff & Takeaway (60s)**: Forum-Aware Split-Merge + Top-2 Anchor Protection eliminates Dev-stage outcome-vote loss (`0.3704 -> 0.4046`, `+0.0342` at $N=8$, $\Delta=-0.0098$) while its zero-leakage structural changes (`top_k=12`, `merge=0.40`, Top-2 BM25 protection) lift Sealed (`0` votes) across $N=6, 8, 10$ (`0.4061`, `0.4144`, and **`0.4338`** at the $N=10$ Pareto knee), demonstrating that **structural chain budgets + Dev-stage outcome-gated anchor protection** bridge visible improvement and sealed generalization.
 
 ---
 
