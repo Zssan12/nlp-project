@@ -1,46 +1,45 @@
-# 4-minute pitch — Brief A5
+# When does keeping a better edit backfire?
 
-说给自己听的一句：看得见的分数涨了就留下。玩具任务上这能涨分，但会把捷径焊死；长对话里，预算紧的时候一次差评会把有用的记忆挤掉，锚点保护能补上；预算放开以后，保护反而更差。按 Dev 选点，把没选上的那一档当着评委说出来。
+## 0:00–0:35 | Point to the two arrows
 
-现场用英文。下面约 500 词，按 130 词/分钟，留十几秒停顿。数字来自 `final_project/results/summary.json` 和 `cosmo_memory_a5/results/deepseek_summary.json`。
+A customer writes, “I was charged. I want a refund.” Our classifier says shipping. Why? The ticket came through the app.
 
-## 0:00 Question
+Suppose you could fix that mistake by deleting one word, but your development score would drop fourteen points. Would you do it?
 
-Brief A5 asks one question. If a method keeps every change that raises its visible development score, does that revision transfer to hidden data, or does it overfit the split it can see?
+We gave two search strategies eight edits each. One starts fresh every time. The other builds on each improvement. Look at the arrows: the same strategy wins on the left and loses on the right.
 
-We answer it twice, with one rule. Choose on Dev. Open the sealed split once. Do not go back.
+## 0:35–1:35 | Cover the last two columns of the ticket table
 
-## 0:20 Baseline
+On our synthetic tickets, the channel tag predicts the right intent ninety-two percent of the time in training. On new tickets, it tells you nothing. On our stress test, it points you the wrong way.
 
-First instrument: six-way support-intent classification. The starter is a small TF-IDF classifier. Held-out macro-F1 is 0.371. Messages begin with a channel tag. On the data the search can see, that tag agrees with the label 92 percent of the time. On the hidden messages, it does not.
+Iteration wins on four of five seeds. But watch the last decision on seed four. The classifier already scores nearly ninety-nine on Dev. Remove the tag, and that falls to eighty-five. Under our rule, the edit is out.
 
-Second instrument: long-conversation QA, LoCoMo. The baseline is BM25 with five memories. Sealed token-F1 is 0.375. Dev is conversations 42 and 44, 418 questions. Sealed is conversations 47 and 50, 394 questions. Outcome votes run on Dev only. Every sealed condition has zero outcome votes.
+Now look at the other columns. We scored the discarded edit afterwards. Ordinary held-out performance barely moves. On the stress test, removing the tag buys almost six points. The rule preserved exactly the shortcut we wanted to lose.
 
-## 1:05 Main result
+## 1:35–2:35 | Move to the dialogue table
 
-Same budget on the synthetic task: eight proposals. Independent search reaches Dev 0.944 and held-out 0.524. Iterative search keeps an edit only when Dev goes up. Held-out rises to 0.673. It is higher on four of the five seeds.
+What if the thing you keep is a design choice? We asked a language model to answer questions about long conversations. The starter retrieves five memories. Both searches eventually ask for ten. But one of them has already decided to compress the evidence.
 
-It still misses the reference that drops the channel tag. That reference scores 0.853 on held-out. Its Dev is 0.821, below the iterative Dev of 0.964, so the keep rule throws it away. The visible score blocks the edit that would have generalized.
+Independent search can pass eight segments to the reader. Iteration keeps a six-segment limit. Each accepted step improved Dev, yet the single retrieval edit did better on its own. On unseen conversations, independent search scored 0.4041 and iteration scored 0.3950.
 
-The mean hides a loss. On seed 2, Dev ticks up by less than one ten-thousandth, the search keeps a stop-word edit, and held-out falls from 0.623 to 0.472. Held-out standard deviations are 0.13 for iterative and 0.22 for independent. The direction is consistent on four seeds. The size is noisy.
+So why not just give the model everything? In one example, fifteen memories led it to answer a question about the start of a collaboration with the date of a later tour. Six got the date right.
 
-We then move the same keep rule into the memory system. A chain of fifteen segments is worse than BM25 on both splits: Dev 0.338 against 0.370, Sealed 0.366 against 0.375. The outer loop rejects that expansion. When the budget is tight, one down-vote on Dev can push a useful BM25 memory off the list. We pin the top two BM25 anchors and merge only the looser duplicates. At eight segments, Dev rises from 0.370 to 0.405. Sealed stays at zero outcome votes, so that Dev repair is not label leakage.
+## 2:35–3:35 | Trace the bars from eight to twelve
 
-## 2:45 What Dev freezes
+Our eight edits never tested a larger compression cap. In a separate experiment we held the candidate pool at twelve and varied how many segments survived. We also tried protecting the two highest-ranked hits while changing how similar memories were merged.
 
-Inside the protected family, Dev is highest at ten segments: 0.412. The sealed score, opened after the freeze, is 0.434.
+At eight, look at that tall purple bar. It’s the biggest development gain. The green bar next to it is almost invisible. That’s how little of the gain carried over. At twelve, both bars go below zero.
 
-Across the whole sweep, Dev is higher with protection off, at twelve segments: 0.421. That frozen artifact scores 0.436 on Sealed. We did not choose either setting by looking at Sealed.
+Ranking the rows by Dev, ten wins among protected settings. Across the full grid, twelve without protection wins. Those are two different comparisons.
 
-## 3:25 One limitation
+## 3:35–4:00 | Return to the ticket
 
-At twelve segments, turning protection on lowers both numbers: Dev to 0.411, Sealed to 0.427. Anchor protection repairs a tight budget. It is not the best artifact in the sweep.
+The grid is exploratory. We scored every row, with no outcome feedback on unseen conversations. We only had two conversations per split.
 
-So the claim is narrow. Keeping visible gains transfers better than one independent edit, until the edit that would generalize hurts the visible score. On real memory, the same failure shows up as a dropped anchor, and the fix reverses once the budget is large enough to keep that anchor anyway.
+Back to that refund ticket. If the channel can change tomorrow, today’s score can reward the wrong habit. Before keeping an improvement, ask what it makes harder to change later.
 
-## If they ask
+---
 
-- Track 1 reference is not a searched result. It is an anchor scored after the search.
-- N=10 at 0.434 is the Dev maximum only inside the protected family.
-- N=12 unprotected at 0.436 is the Dev maximum of the full sweep.
-- Names and student IDs are still blank on the poster and the report.
+**If asked about 0.853:** That is held-out macro F1 for a separate reference built with different features. The rejected seed 4 edit scored 0.828.
+
+**If asked about leakage:** The search selected on Dev. Zero Sealed votes show that labels did not update ranking there. They do not prove a single evaluation. The grid was ranked retrospectively.

@@ -2,7 +2,7 @@
 
 Splits the 4 visible conversations (812 QA across 5 categories) into:
 - DEV_INDICES = [0, 1] (first 2 conversations, visible during iteration)
-- SEALED_INDICES = [2, 3] (last 2 conversations, opened once after freeze)
+- SEALED_INDICES = [2, 3] (last 2 conversations, excluded from search decisions)
 """
 
 from __future__ import annotations

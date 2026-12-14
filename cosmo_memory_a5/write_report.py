@@ -9,6 +9,11 @@ from pathlib import Path
 from cosmo_memory_a5.plot_results import CAT_LABELS, CAT_ORDER
 
 
+def dev_best(rows: list[dict]) -> dict:
+    """Rank recorded rows by Dev only; prefer the smaller cap on ties."""
+    return max(rows, key=lambda r: (r["dev_f1"], -int(r["budget_n"])))
+
+
 def render_report(summary: dict) -> str:
     meta = summary.get("meta", {})
     usage = meta.get("llm_usage", {})
@@ -29,8 +34,8 @@ def render_report(summary: dict) -> str:
         "",
         f"- **Model / Backend**: `{meta.get('model', 'unknown')}` (`reasoning_effort={meta.get('reasoning_effort', 'default')}`)",
         f"- **Strict Split**: Dev = `conv-42, conv-44` ({meta.get('dev_qa_count', '?')} QA, {meta.get('dev_memories', '?')} extracted memories) | Local Sealed Holdout = `conv-47, conv-50` ({meta.get('sealed_qa_count', '?')} QA, {meta.get('sealed_memories', '?')} extracted memories)",
-        f"- **Matched Outer-Loop Budget**: `{meta.get('budget', 8)}` mutations from `MUTATION_CATALOG` evaluated on Dev only; Sealed Holdout scored once after freezing every configuration.",
-        f"- **Forum Outcome Boundary**: Dev online feedback uses `update_forum_outcomes={proto.get('dev_split', {}).get('update_forum_outcomes', True)}`; Sealed enforces zero label leakage (`update_forum_outcomes={sealed_proto.get('update_forum_outcomes', False)}`, `dev_ledger_forwarded={sealed_proto.get('dev_ledger_forwarded', False)}`, `sealed_forum_outcome_votes=0` across all conditions).",
+        f"- **Matched Outer-Loop Budget**: `{meta.get('budget', 8)}` mutations from `MUTATION_CATALOG` evaluated on Dev only; RSI selects before Sealed scoring. The separate sweep scores every row on both splits.",
+        f"- **Forum Outcome Boundary**: Dev online feedback uses `update_forum_outcomes={proto.get('dev_split', {}).get('update_forum_outcomes', True)}`; Sealed settings (`update_forum_outcomes={sealed_proto.get('update_forum_outcomes', False)}`, `dev_ledger_forwarded={sealed_proto.get('dev_ledger_forwarded', False)}`). Votes measure feedback, not access count.",
         f"- **Runtime & Token Usage**: wall time `{meta.get('wall_seconds', '?')}s` (workers=`{meta.get('max_workers', '?')}`), live API calls=`{usage.get('api_calls', '?')}`, cache hits=`{usage.get('cache_hits', '?')}`, total tokens=`{usage.get('total_tokens', '?')}` (prompt=`{usage.get('prompt_tokens', '?')}`, completion=`{usage.get('completion_tokens', '?')}`).",
         "",
         "## 2. M0–M5 Controlled Ablation (Dev vs. Sealed Holdout)",
@@ -52,7 +57,7 @@ def render_report(summary: dict) -> str:
 
     lines.extend([
         "",
-        "> **Attribution Note (Zero-Leakage Sealed vs. Dev Online Feedback)**: Because Sealed enforces `update_forum_outcomes=False` (`0` outcome votes), `M3_memory_forum` (`0.4041`) equals `M1_baseline_bm25+top_k_10` (`0.4041`) and `M5_forum_cosmo` (`0.3833`) equals `M4_cosmo_split_merge` (`0.3833`) on Sealed; `M3` vs `M1` on Sealed reflects the zero-leakage `top_k=10, max_items=8` retrieval budget.",
+        "> M3 changes both retrieval depth and ranking relative to M1. Compare it with independent search below before attributing a difference to voting.",
         "",
         "![M0-M5 Ablation](results/m0_m5_ablation.png)",
         "",
@@ -135,32 +140,34 @@ def render_report(summary: dict) -> str:
                 f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments_sealed']:.2f} | {votes_str} | "
                 f"{cats.get('multi_hop', 0.0):.4f} | {cats.get('temporal', 0.0):.4f} | {cats.get('adversarial', 0.0):.4f} |"
             )
-        dev_best = max(sweep, key=lambda r: (r["dev_f1"], -int(r["budget_n"])))
-        protected = [r for r in sweep if r.get("variant") == "forum_opt"]
-        family_best = max(protected, key=lambda r: (r["dev_f1"], -int(r["budget_n"]))) if protected else None
+        best = dev_best(sweep)
+        protected = [r for r in sweep if r["variant"] == "forum_opt"]
         largest_n = max(int(r["budget_n"]) for r in sweep)
         at_largest = {r["variant"]: r for r in sweep if int(r["budget_n"]) == largest_n}
         selection = (
-            f"Dev-only selection on the full sweep freezes `{dev_best['condition']}` "
-            f"(Dev {dev_best['dev_f1']:.4f}). Its Sealed score, not used for selection, is {dev_best['sealed_f1']:.4f} "
-            f"({dev_best.get('sealed_forum_outcome_votes', 0)} Sealed outcome votes)."
+            f"The highest Dev score in the recorded sweep belongs to `{best['condition']}` "
+            f"(Dev {best['dev_f1']:.4f}). Its Sealed score, not used for selection, is {best['sealed_f1']:.4f} "
+            f"({best['sealed_forum_outcome_votes']} Sealed outcome votes)."
         )
-        if family_best is not None:
+        if protected:
+            family_best = dev_best(protected)
             selection += (
-                f" Inside the protected family, Dev freezes `{family_best['condition']}` "
+                f" The protected Dev leader is `{family_best['condition']}` "
                 f"(Dev {family_best['dev_f1']:.4f}, Sealed {family_best['sealed_f1']:.4f}, "
-                f"{family_best.get('sealed_forum_outcome_votes', 0)} Sealed outcome votes)."
+                f"{family_best['sealed_forum_outcome_votes']} Sealed outcome votes)."
             )
         if "baseline" in at_largest and "forum_opt" in at_largest:
             base_row, opt_row = at_largest["baseline"], at_largest["forum_opt"]
             selection += (
-                f" At the largest sweep budget N={largest_n}, protection changes Dev "
+                f" At the largest sweep budget N={largest_n}, the protected bundle changes Dev "
                 f"{base_row['dev_f1']:.4f} → {opt_row['dev_f1']:.4f} and Sealed "
                 f"{base_row['sealed_f1']:.4f} → {opt_row['sealed_f1']:.4f}."
             )
         lines.extend([
             "",
-            "> **Sweep selection (Dev only).** " + selection,
+            "> **Retrospective ranking (Dev only).** " + selection,
+            "",
+            "The bundle changes top-two protection and merging (threshold 0.55 to 0.40, forum-aware primary). The sweep does not isolate their effects.",
             "",
             "![M5 budget sweep](results/m5_budget_pareto.png)",
             "",

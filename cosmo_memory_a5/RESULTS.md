@@ -4,8 +4,8 @@
 
 - **Model / Backend**: `deepseek-v4.1-flash` (`reasoning_effort=none`)
 - **Strict Split**: Dev = `conv-42, conv-44` (418 QA, 1236 extracted memories) | Local Sealed Holdout = `conv-47, conv-50` (394 QA, 1238 extracted memories)
-- **Matched Outer-Loop Budget**: `8` mutations from `MUTATION_CATALOG` evaluated on Dev only; Sealed Holdout scored once after freezing every configuration.
-- **Forum Outcome Boundary**: Dev online feedback uses `update_forum_outcomes=True`; Sealed enforces zero label leakage (`update_forum_outcomes=False`, `dev_ledger_forwarded=False`, `sealed_forum_outcome_votes=0` across all conditions).
+- **Matched Outer-Loop Budget**: `8` mutations from `MUTATION_CATALOG` evaluated on Dev only; RSI selects before Sealed scoring. The separate sweep scores every row on both splits.
+- **Forum Outcome Boundary**: Dev online feedback uses `update_forum_outcomes=True`; Sealed settings (`update_forum_outcomes=False`, `dev_ledger_forwarded=False`). Votes measure feedback, not access count.
 - **Runtime & Token Usage**: wall time `26.28s` (workers=`16`), live API calls=`0`, cache hits=`22582`, total tokens=`0` (prompt=`0`, completion=`0`).
 
 ## 2. M0–M5 Controlled Ablation (Dev vs. Sealed Holdout)
@@ -19,7 +19,7 @@
 | `M4_cosmo_split_merge` | 0.3876 | 0.3833 | +0.0043 | 6.00 | 0 / 0 | +0.0081 [-0.0137, +0.0340] |
 | `M5_forum_cosmo` | 0.3614 | 0.3833 | -0.0219 | 6.00 | 2508 / 0 | +0.0081 [-0.0137, +0.0340] |
 
-> **Attribution Note (Zero-Leakage Sealed vs. Dev Online Feedback)**: Because Sealed enforces `update_forum_outcomes=False` (`0` outcome votes), `M3_memory_forum` (`0.4041`) equals `M1_baseline_bm25+top_k_10` (`0.4041`) and `M5_forum_cosmo` (`0.3833`) equals `M4_cosmo_split_merge` (`0.3833`) on Sealed; `M3` vs `M1` on Sealed reflects the zero-leakage `top_k=10, max_items=8` retrieval budget.
+> M3 changes both retrieval depth and ranking relative to M1. Compare it with independent search below before attributing a difference to voting.
 
 ![M0-M5 Ablation](results/m0_m5_ablation.png)
 
@@ -72,9 +72,11 @@
 | `M5_baseline_N12` | 12 | 0.4211 | 0.4364 | -0.0153 | 11.86 | 4681 / 0 | 0.2337 | 0.5600 | 0.2211 |
 | `M5_forum_opt_N12` | 12 | 0.4107 | 0.4267 | -0.0160 | 11.23 | 4163 / 0 | 0.2337 | 0.5625 | 0.1892 |
 
-> **Sweep selection (Dev only).** Dev-only selection on the full sweep freezes `M5_baseline_N12` (Dev 0.4211). Its Sealed score, not used for selection, is 0.4364 (0 Sealed outcome votes). Inside the protected family, Dev freezes `M5_forum_opt_N10` (Dev 0.4116, Sealed 0.4338, 0 Sealed outcome votes). At the largest sweep budget N=12, protection changes Dev 0.4211 → 0.4107 and Sealed 0.4364 → 0.4267.
+> **Retrospective ranking (Dev only).** The highest Dev score in the recorded sweep belongs to `M5_baseline_N12` (Dev 0.4211). Its Sealed score, not used for selection, is 0.4364 (0 Sealed outcome votes). The protected Dev leader is `M5_forum_opt_N10` (Dev 0.4116, Sealed 0.4338, 0 Sealed outcome votes). At the largest sweep budget N=12, the protected bundle changes Dev 0.4211 → 0.4107 and Sealed 0.4364 → 0.4267.
 
-![M5 Budget Pareto](results/m5_budget_pareto.png)
+The bundle changes top-two protection and merging (threshold 0.55 to 0.40, forum-aware primary). The sweep does not isolate their effects.
+
+![M5 budget sweep](results/m5_budget_pareto.png)
 
 
 ## 5. Qualitative Failure & Contrast Traces (Sealed Split)
