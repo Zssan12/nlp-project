@@ -240,11 +240,29 @@ def plot_m5_budget_pareto(summary: dict, out_path: Path) -> None:
     ax1.axhline(m2_s, linestyle=":", color="#ef4444", linewidth=1.3, label=f"M2 LongRaw N=15 Sealed ({m2_s:.3f})")
 
     all_y = [r["dev_f1"] for r in sweep] + [r["sealed_f1"] for r in sweep] + [m1_s, m2_s, m3_s]
+    dev_best = max(sweep, key=lambda r: (r["dev_f1"], -int(r["budget_n"])))
+    protected = [r for r in sweep if r["variant"] == "forum_opt"]
+    family_best = max(protected, key=lambda r: (r["dev_f1"], -int(r["budget_n"]))) if protected else None
+    note = f"Dev-max, full sweep: {dev_best['condition']}"
+    if family_best is not None and family_best["condition"] != dev_best["condition"]:
+        note += f"\nDev-max, protected family: {family_best['condition']}"
+    ax1.text(
+        0.02,
+        0.98,
+        note,
+        transform=ax1.transAxes,
+        va="top",
+        ha="left",
+        fontsize=8,
+        color="#111827",
+        bbox={"boxstyle": "round,pad=0.28", "fc": "white", "ec": "#cbd5e1", "alpha": 0.94},
+    )
+
     ax1.set_xticks(budgets)
     ax1.set_xlabel("Segment Budget N (max_items = cosmo_max_segments)", fontsize=10)
     ax1.set_ylabel("Token-level F1", fontsize=10)
     ax1.set_ylim(max(0.0, min(all_y) - 0.025), min(1.0, max(all_y) + 0.045))
-    ax1.set_title("M5 Segment Budget Pareto Tradeoff (Dev vs Sealed)", fontsize=10.5, fontweight="bold")
+    ax1.set_title("Freeze on Dev (marked), then score Sealed once", fontsize=10.5, fontweight="bold")
     ax1.grid(True, linestyle="--", alpha=0.35)
     ax1.legend(loc="lower right", fontsize=7.5, frameon=True)
 

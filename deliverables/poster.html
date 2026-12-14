@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brief A5 — Keeping a visible gain</title>
+<style>
+  @page { size: 48in 36in; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 48in; height: 36in;
+    background: #f3efe6;
+    color: #1c1915;
+    font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  .sheet {
+    width: 48in; height: 36in;
+    padding: 0.42in 0.48in 0.32in;
+    display: flex; flex-direction: column; gap: 0.18in;
+  }
+  header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    border-bottom: 3px solid #1c1915;
+    padding-bottom: 0.12in;
+  }
+  .kicker {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 16pt; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #5c5348;
+  }
+  h1 {
+    margin: 0.06in 0 0; font-size: 46pt; line-height: 1.02; font-weight: 700;
+    max-width: 38in;
+  }
+  .course {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 15pt; text-align: right; color: #3f3832; line-height: 1.35;
+  }
+  .question {
+    background: #1c1915; color: #f3efe6;
+    padding: 0.16in 0.28in; display: grid;
+    grid-template-columns: 1.5in 1fr; gap: 0.2in; align-items: center;
+  }
+  .stamp {
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13pt; letter-spacing: 0.14em; font-weight: 700;
+  }
+  .question p { margin: 0; font-size: 26pt; line-height: 1.22; }
+  .cols { flex: 1; display: grid; grid-template-columns: 1.05fr 0.95fr 1.15fr; gap: 0.22in; min-height: 0; }
+  section {
+    background: #fffdf8; border: 1px solid #d9d0c3;
+    padding: 0.18in 0.2in 0.16in;
+    display: flex; flex-direction: column; gap: 0.1in;
+  }
+  h2 {
+    margin: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 13pt; letter-spacing: 0.12em; text-transform: uppercase; color: #8a4b12;
+  }
+  h3 { margin: 0; font-size: 26pt; line-height: 1.12; }
+  p, li { font-size: 20pt; line-height: 1.28; margin: 0; }
+  ul { margin: 0; padding-left: 0.28in; }
+  li { margin: 0.04in 0; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 16pt; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .stats { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.1in; }
+  .stats b { display: block; font-size: 34pt; line-height: 1; font-variant-numeric: tabular-nums; }
+  .stats span { display: block; margin-top: 0.06in; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 12pt; color: #5c5348; line-height: 1.2; }
+  th, td { text-align: right; padding: 0.05in 0.06in; border-bottom: 1px solid #e4dccc; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 11pt; letter-spacing: 0.06em; text-transform: uppercase; color: #5c5348; font-weight: 650; }
+  tr.pick td { background: #f4e6d4; }
+  .flow {
+    display: flex; flex-wrap: wrap; gap: 0.08in; align-items: center;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13pt;
+  }
+  .flow span {
+    background: #1c1915; color: #f3efe6; padding: 0.06in 0.1in;
+  }
+  .flow i { font-style: normal; color: #8a4b12; font-weight: 700; }
+  figure { margin: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  img { width: 100%; height: 100%; object-fit: contain; object-position: center center; display: block; }
+  figcaption { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 11pt; color: #5c5348; margin-top: 0.04in; }
+  .limit {
+    background: #8a4b12; color: #fff8ef;
+    padding: 0.16in 0.28in;
+    display: grid; grid-template-columns: 1.7in 1fr; gap: 0.22in; align-items: center;
+  }
+  .limit p { margin: 0; font-size: 22pt; line-height: 1.28; color: #fff8ef; }
+  footer {
+    display: flex; justify-content: space-between; gap: 0.3in;
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 12pt; color: #5c5348;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <div>
+        <div class="kicker">Track A · Brief A5 · Sealed evaluation</div>
+        <h1>Keeping a visible gain is not the same as surviving the sealed split.</h1>
+      </div>
+      <div class="course">CSC5051 / CSC6052 / MDS5110<br>Fall 2026<br>Poster session · 18 Dec · E101</div>
+    </header>
+
+    <div class="question">
+      <div class="stamp">QUESTION</div>
+      <p>Under a sealed evaluation, does iterative revision that keeps successful changes transfer to hidden data, or does it overfit the split it can see?</p>
+    </div>
+
+    <div class="cols">
+      <section>
+        <h2>Baseline</h2>
+        <h3>Two instruments, one keep rule.</h3>
+        <p>An edit stays only if Dev goes up. The sealed split is scored once, after the artifact is frozen.</p>
+        <ul>
+          <li>Synthetic intent. Starter held-out macro-F1 <span class="num">0.371</span>. A channel tag agrees with the label 92% of the time on train and dev, and not on the hidden messages.</li>
+          <li>Long-conversation QA. BM25, five memories. Sealed token-F1 <span class="num">0.375</span>. Dev is conv-42 and conv-44. Sealed is conv-47 and conv-50.</li>
+        </ul>
+        <p>Independent search, eight proposals: Dev <span class="num">0.944</span>, held-out <span class="num">0.524</span>. Iterative search: held-out <span class="num">0.673</span>, higher on 4 of 5 seeds. The shortcut-free reference scores held-out <span class="num">0.853</span>, but Dev falls to <span class="num">0.821</span>, so the keep rule rejects it.</p>
+        <div class="stats">
+          <div><b>0.673</b><span>iterative held-out</span></div>
+          <div><b>0.524</b><span>independent held-out</span></div>
+          <div><b>0.853</b><span>reference, refused</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Method</h2>
+        <h3>The same failure, then a tight-budget repair.</h3>
+        <div class="flow">
+          <span>Dev score</span><i>→</i><span>keep if it rises</span><i>→</i><span>freeze</span><i>→</i><span>sealed once</span>
+        </div>
+        <ul>
+          <li>Fifteen memories are worse than five. Sealed <span class="num">0.366</span> against <span class="num">0.375</span>. The outer loop rejects that expansion.</li>
+          <li>On Dev, one down-vote can push a top BM25 memory out of a short list.</li>
+          <li>The repair pins the top two BM25 anchors and merges only looser duplicates. At eight segments, Dev rises from <span class="num">0.370</span> to <span class="num">0.405</span>.</li>
+          <li>Sealed outcome votes stay at <span class="num">0</span>. The sealed number is not label leakage.</li>
+        </ul>
+        <figure>
+          <img src="../final_project/results/comparison.png" alt="Track 1 dev, held-out, and shift">
+          <figcaption>Track 1. Iterative beats independent on the mean, and both sit below the reference that drops the tag. Error bars are the seed spread.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Main result</h2>
+        <h3>Dev picks the row. Sealed is only the score.</h3>
+        <table>
+          <thead>
+            <tr><th>Freeze rule</th><th>Dev</th><th>Sealed</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Protected family, N=10</td><td>0.412</td><td>0.434</td></tr>
+            <tr class="pick"><td>Full sweep, N=12, protection off</td><td>0.421</td><td>0.436</td></tr>
+            <tr><td>Same N=12, protection on</td><td>0.411</td><td>0.427</td></tr>
+          </tbody>
+        </table>
+        <p>N=10 is the best Dev score inside the protected family, <span class="num">+0.059</span> Sealed over BM25. It is not the best Dev score in the sweep.</p>
+        <figure>
+          <img src="../cosmo_memory_a5/results/m5_budget_pareto.png" alt="Segment budget sweep">
+          <figcaption>Solid lines are Sealed. Dashed lines are Dev. The box names the two Dev-chosen rows.</figcaption>
+        </figure>
+      </section>
+    </div>
+
+    <div class="limit">
+      <div class="stamp">ONE LIMITATION</div>
+      <p>Anchor protection repairs a tight budget. At twelve segments it lowers both Dev and Sealed. On the synthetic task, seed 2 goes the other way: held-out 0.472 against independent 0.623. Held-out spread is ±0.13 and ±0.22.</p>
+    </div>
+
+    <footer>
+      <div>Protocol: Dev conv-42,44 only for choices. Sealed conv-47,50 opened once. Model deepseek-v4.1-flash, reasoning off. Cache local. No API on Track 1.</div>
+      <div>Team: Hamood911op · [Name / student ID]. Fill names before submission.</div>
+    </footer>
+  </div>
+</body>
+</html>

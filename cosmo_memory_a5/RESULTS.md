@@ -72,7 +72,7 @@
 | `M5_baseline_N12` | 12 | 0.4211 | 0.4364 | -0.0153 | 11.86 | 4681 / 0 | 0.2337 | 0.5600 | 0.2211 |
 | `M5_forum_opt_N12` | 12 | 0.4107 | 0.4267 | -0.0160 | 11.23 | 4163 / 0 | 0.2337 | 0.5625 | 0.1892 |
 
-> **Sweep Attribution**: Forum outcome-vote protection acts during the **Dev** online-feedback loop (lifting `M5_baseline_N8 -> M5_forum_opt_N8` from `0.3704` to `0.4046`, `+0.0342`, shrinking the Dev–Sealed gap from `-0.0432` to `-0.0098`). On **Sealed** (`0` outcome votes), gains (`0.3833 -> 0.4061` at $N=6$, `0.4136 -> 0.4144` at $N=8$, `0.4271 -> 0.4338` at $N=10$) arise purely from zero-leakage structural changes (`top_k=12`, `merge=0.40`, BM25 Top-2 anchor protection).
+> **Sweep selection (Dev only).** Dev-only selection on the full sweep freezes `M5_baseline_N12` (Dev 0.4211). Its Sealed score, not used for selection, is 0.4364 (0 Sealed outcome votes). Inside the protected family, Dev freezes `M5_forum_opt_N10` (Dev 0.4116, Sealed 0.4338, 0 Sealed outcome votes). At the largest sweep budget N=12, protection changes Dev 0.4211 → 0.4107 and Sealed 0.4364 → 0.4267.
 
 ![M5 Budget Pareto](results/m5_budget_pareto.png)
 

@@ -26,14 +26,14 @@ See the unified full analysis in **[`COMBINED_REPORT.md`](COMBINED_REPORT.md)**.
 | | `M4_cosmo_split_merge` ($N=6$) | 0.3876 | 0.3833 | — | +0.0043 | 6.0 segments (`-60%` vs M2) |
 | | `M5_forum_cosmo` (baseline $N=6$) | 0.3614 | 0.3833 | — | −0.0219 | Dev `2,508` votes / Sealed `0` |
 | | **`M5_forum_opt_N8` (Forum-Aware Protected)** | **0.4046** | **0.4144** | — | **−0.0098** | 7.98 segs (`+0.0342` Dev vs base $N=8$) |
-| | **`M5_forum_opt_N10` (Pareto Sweet Spot)** | **0.4116** | **0.4338** | — | −0.0222 | 9.85 segs (`+0.0586` vs M1) |
+| | **`M5_forum_opt_N10` (Dev-max inside the protected family)** | **0.4116** | **0.4338** | — | −0.0222 | 9.85 segs (`+0.0586` vs M1; full-sweep Dev-max is unprotected N=12) |
 | | RSI Outer Loop (`iterative_forum`, `budget=8`) | 0.3866 | 0.3950 | — | −0.0084 | Rejects `long_chain_expand` |
 
 ### Key Takeaways Across Both Tracks
 
 1. **Visible-Split Gains Can Mislead Sealed Evaluation**: In Track 1, `independent` search exploits the 92% `[channel]` shortcut (`Dev = 0.944`, `Held-out = 0.524`, `Gap = +0.420`), and `iterative` search outperforms it (`Held-out = 0.673`) while still failing to drop the shortcut because doing so reduces visible `Dev` (`0.821 < 0.964`).
 2. **Unconstrained Long Chains Hurt Real-LLM Reasoning**: In Track 2, expanding retrieval/reasoning to `M2` ($N=15$) drops both `Dev` (`0.3379 < 0.3700`) and `Sealed` (`0.3659 < 0.3752`), and the matched-budget RSI outer loop explicitly rejects `long_chain_expand` (`Dev 0.3201`).
-3. **Separating Dev Online-Feedback Gains from Zero-Leakage Sealed Gains**: Under strict zero-leakage evaluation (`update_forum_outcomes=False`, `dev_ledger_forwarded=False`, `0` outcome votes on Sealed), `M3` (`0.4041` Sealed) matches `M1+top_k_10` via retrieval budget expansion (`k=10, N=8`). During **Dev** online feedback, unprotected Wilson reranking lets single `-1` misses demote top BM25 anchors (`M5_forum_cosmo` Dev `0.3614 < M4 0.3876`); adding **Forum-Aware Split-Merge + Top-2 BM25 Anchor Protection** recovers Dev (`M5_baseline_N8` `0.3704 -> 0.4046`, `+0.0342`, gap `-0.0098`), while its zero-leakage structural settings (`top_k=12`, `merge=0.40`, Top-2 BM25 protection) lift Sealed across $N=6, 8, 10$ (`0.4061`, `0.4144`, `0.4338`) before saturating at `N=12` (`0.4267`).
+3. **Dev chooses the freeze; protection is a tight-budget repair**: Under zero-leakage evaluation (`0` Sealed outcome votes), `M3` (`0.4041` Sealed) matches `M1+top_k_10` via the retrieval budget. Anchor protection recovers Dev at $N=8$ (`0.3704 -> 0.4046`). Dev inside the protected family freezes $N=10$ (`0.4116 / 0.4338`). Dev on the full sweep freezes unprotected $N=12$ (`0.4211 / 0.4364`). At $N=12$, protection lowers both scores (`0.4107 / 0.4267`). Print poster, 4-minute script, and six-page draft are in [`deliverables/`](deliverables/).
 
 ---
 
@@ -43,6 +43,7 @@ See the unified full analysis in **[`COMBINED_REPORT.md`](COMBINED_REPORT.md)**.
 nlp-project/
 ├── COMBINED_REPORT.md               # Unified CSC5051 Brief A5 report (Track 1 + Track 2)
 ├── README.md                        # This unified entry point
+├── deliverables/                    # Print poster, 4-minute script, six-page draft
 ├── final_project/                   # Track 1: Synthetic shortcut diagnostic (teammate Hamood911op)
 │   ├── a5/                          #   Clean subprocess evaluator, policies, runner, replay
 │   ├── results/                     #   summary.json, comparison.png, failure_trace.json, per_seed.csv

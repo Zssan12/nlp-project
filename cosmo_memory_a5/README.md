@@ -18,8 +18,8 @@ This directory implements **Track 2** of our unified CSC5051 Fall 2026 Track A (
   - Enabling `forum_aware_cosmo` + `protect_top_relevance=2` + `forum_protect_top_k=2` + `merge_jaccard=0.40` (`M5_forum_opt`) eliminates Dev degradation (`N=6`: `0.3399 -> 0.3721`; `N=8`: `0.3704 -> 0.4046`, `+0.0342`, smallest gap `Δ = -0.0098`) while its zero-leakage structural settings (`top_k=12`, `merge=0.40`, Top-2 BM25 protection) raise Sealed (`0` votes) across compact/mid budgets:
     - **$N=6$**: Sealed `0.3833 -> 0.4061` (surpasses `M3 N=8` at 25% fewer segments).
     - **$N=8$**: Sealed `0.4136 -> 0.4144` with smallest generalization gap (`Δ = -0.0098`).
-    - **$N=10$ (Pareto Knee)**: Dev `0.4116`, Sealed **`0.4338`** (`avg_seg=9.85`, `+0.0586` over `M1`, `+0.0505` over original `M5`).
-    - **$N=12$ (Saturation)**: `M5_forum_opt` dips to `0.4267` Sealed as Adversarial drops (`0.2061 -> 0.1892`), confirming CoSMo's structural optimum around $N=8\text{--}10$.
+    - **$N=10$ (Dev-max inside the protected family)**: Dev `0.4116`, Sealed **`0.4338`** (`avg_seg=9.85`, `+0.0586` over `M1`, `+0.0505` over original `M5`, `0` Sealed outcome votes). This is not the Dev-max of the full sweep.
+    - **$N=12$ (protection reverses)**: unprotected Dev/Sealed `0.4211 / 0.4364` versus protected `0.4107 / 0.4267`. The full-sweep Dev maximum is the unprotected row. Its Sealed score is reported after the freeze and was not used to choose $N$.
 - **Matched-Budget RSI (`budget=8`)**: `independent` selects `M1+top_k_10` (`Sealed 0.4041`), while both `iterative_no_forum` and `iterative_forum` reject `long_chain_expand` and `tight_segments_4` and converge to `enable_cosmo+merge_loose_040+top_k_10` (`Sealed 0.3950`).
 
 See [`RESULTS.md`](RESULTS.md) for the complete numeric tables, per-category breakdown, failure traces, and charts (`results/m0_m5_ablation.png`, `results/rsi_generalization.png`, `results/m5_budget_pareto.png`).

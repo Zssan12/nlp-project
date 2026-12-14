@@ -135,11 +135,34 @@ def render_report(summary: dict) -> str:
                 f"{row['gap_dev_minus_sealed']:+.4f} | {row['avg_segments_sealed']:.2f} | {votes_str} | "
                 f"{cats.get('multi_hop', 0.0):.4f} | {cats.get('temporal', 0.0):.4f} | {cats.get('adversarial', 0.0):.4f} |"
             )
+        dev_best = max(sweep, key=lambda r: (r["dev_f1"], -int(r["budget_n"])))
+        protected = [r for r in sweep if r.get("variant") == "forum_opt"]
+        family_best = max(protected, key=lambda r: (r["dev_f1"], -int(r["budget_n"]))) if protected else None
+        largest_n = max(int(r["budget_n"]) for r in sweep)
+        at_largest = {r["variant"]: r for r in sweep if int(r["budget_n"]) == largest_n}
+        selection = (
+            f"Dev-only selection on the full sweep freezes `{dev_best['condition']}` "
+            f"(Dev {dev_best['dev_f1']:.4f}). Its Sealed score, not used for selection, is {dev_best['sealed_f1']:.4f} "
+            f"({dev_best.get('sealed_forum_outcome_votes', 0)} Sealed outcome votes)."
+        )
+        if family_best is not None:
+            selection += (
+                f" Inside the protected family, Dev freezes `{family_best['condition']}` "
+                f"(Dev {family_best['dev_f1']:.4f}, Sealed {family_best['sealed_f1']:.4f}, "
+                f"{family_best.get('sealed_forum_outcome_votes', 0)} Sealed outcome votes)."
+            )
+        if "baseline" in at_largest and "forum_opt" in at_largest:
+            base_row, opt_row = at_largest["baseline"], at_largest["forum_opt"]
+            selection += (
+                f" At the largest sweep budget N={largest_n}, protection changes Dev "
+                f"{base_row['dev_f1']:.4f} → {opt_row['dev_f1']:.4f} and Sealed "
+                f"{base_row['sealed_f1']:.4f} → {opt_row['sealed_f1']:.4f}."
+            )
         lines.extend([
             "",
-            "> **Sweep Attribution**: Forum outcome-vote protection acts during the **Dev** online-feedback loop (lifting `M5_baseline_N8 -> M5_forum_opt_N8` from `0.3704` to `0.4046`, `+0.0342`, shrinking the Dev–Sealed gap from `-0.0432` to `-0.0098`). On **Sealed** (`0` outcome votes), gains (`0.3833 -> 0.4061` at $N=6$, `0.4136 -> 0.4144` at $N=8$, `0.4271 -> 0.4338` at $N=10$) arise purely from zero-leakage structural changes (`top_k=12`, `merge=0.40`, BM25 Top-2 anchor protection).",
+            "> **Sweep selection (Dev only).** " + selection,
             "",
-            "![M5 Budget Pareto](results/m5_budget_pareto.png)",
+            "![M5 budget sweep](results/m5_budget_pareto.png)",
             "",
         ])
 
