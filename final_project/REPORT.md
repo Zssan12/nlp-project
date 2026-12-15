@@ -90,7 +90,9 @@ Later edits on that seed add the cue lexicon and a larger `C`. Held-out macro-F1
 
 ## 7. Contribution and generative-AI statement
 
-Add the contribution statement before submission, with names and student IDs. A usable form is: who defined the comparison, who checked the sealed-split handling, who ran the replay, and who edited the report.
+- **Xinyang Zhai (226040195, 40%)**: LoCoMo dialogue memory pipeline, RSI runner, M5 budget sweep, and cross-task analysis.
+- **Ziqi Gong (226040234, 30%)**: support-ticket intent task, subprocess isolation harness, five-seed evaluation, and offline replay.
+- **Jinzhe Zhang (226040204, 30%)**: failure-trace auditing, visualizations, poster, interactive replay demo, and report editing.
 
 A coding assistant in Cursor wrote the harness, generated the splits from seed `20261120`, ran the five-seed comparison, and drafted this report from `results/summary.json`. The question and the two-policy comparison are brief A5. The numbers in the table match `python -m a5.replay`. People submitting the work are responsible for the claims, the names on the report, and the decision to submit.
 

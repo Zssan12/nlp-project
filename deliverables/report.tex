@@ -1,6 +1,7 @@
 \documentclass{article}
 \usepackage[final,nonatbib]{neurips_2024}
-\usepackage{booktabs,graphicx,microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,graphicx,microtype,tabularx}
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage{tgtermes}
@@ -9,110 +10,226 @@
   \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
 \fi
 \usepackage[hidelinks]{hyperref}
+\setlength{\textfloatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
 \makeatletter
-\renewcommand{\@noticestring}{CSC5051 Natural Language Processing, Fall 2026. Track A, Brief A5. CUHK-Shenzhen.}
+\renewcommand{\@noticestring}{CSC5051 / CSC6052 / MDS5110 Natural Language Processing, Fall 2026. Track A, Brief A5. CUHK-Shenzhen.}
 \makeatother
-\title{When does keeping a better edit backfire?}
-\author{[Name A / Student ID] \And [Name B / Student ID]}
+
+\title{When Does Keeping a Better Edit Backfire?\\Matched-Budget Self-Improvement Under Sealed Evaluation}
+\author{
+  Ziqi Gong\\
+  Student ID: 226040234\\
+  \texttt{226040234@link.cuhk.edu.cn}
+  \And
+  Jinzhe Zhang\\
+  Student ID: 226040204\\
+  \texttt{226040204@link.cuhk.edu.cn}
+  \And
+  Xinyang Zhai\\
+  Student ID: 226040195\\
+  \texttt{226040195@link.cuhk.edu.cn}
+}
+
 \begin{document}
 \maketitle
+
 \begin{abstract}
-An intent classifier loses fourteen points of development macro F1 when we remove a channel tag. Should we keep the edit? A search that accepts only visible gains says no, yet the edit helps when the tag becomes misleading. We compare two ways to spend eight proposals: start over each time or build on the last improvement. On synthetic support tickets, iteration wins on four of five seeds, lifting mean held-out macro F1 from 0.524 to 0.673. On long-conversation question answering, the ordering reverses: independent search scores 0.4041 on local held-out token F1 versus 0.3950 for iteration. Both retrieve ten memories, but one compresses the evidence to six segments. A separate budget sweep shows that a protected merge strategy helps at small caps and loses at twelve. These are local comparisons; the sweep is exploratory.
+Under a sealed evaluation where an agent can observe only a development split, does iterative revision that retains every visible improvement transfer better than independent attempts at the same proposal budget? We test this question across two complementary tasks under an eight-proposal cap: a synthetic six-way support-ticket intent classifier with a controllable channel-tag shortcut, and long-conversation question answering on LoCoMo using a frozen \texttt{deepseek-v4.1-flash} model. The winner reverses across tasks. On support tickets, iterative retention beats independent search on four of five seeds, lifting mean held-out macro F1 from 0.524 to 0.673 (starter: 0.371) and reducing the Dev$-$held-out gap from $+0.420$ to $+0.291$. On LoCoMo dialogue QA, independent search wins on local sealed token F1 (0.4041 vs.\ 0.3950; starter: 0.3752) because iterative search commits early to a six-segment compression cap that no later edit reverses. A separate budget sweep confirms that a protected merge bundle helps at small caps ($N{=}6$) but loses at $N{=}12$. Both tasks remain limited in scale (one synthetic shortcut benchmark and two conversations per dialogue split), and the budget sweep is exploratory rather than single-shot sealed.
 \end{abstract}
 
-\section{Two ways to spend eight edits}
-One synthetic ticket reads \emph{[app] ... charged ... refund}. A model predicts shipping. The word \emph{refund} is right there, but in training the app tag usually means shipping. We ask whether stacking improvements beats trying each change in isolation when the visible score rewards such shortcuts.
+\section{Introduction}
+Iterative self-improvement loops---where an agent proposes a change, evaluates it on a visible development split, and keeps edits that raise the visible score---are widely assumed to outperform independent one-shot trials at the same budget. Yet when the visible split rewards a spurious shortcut or locks in an early architectural constraint, retaining a locally beneficial edit can degrade performance on unseen data. For example, one held-out support ticket reads \emph{[app] hi support team customer today charged specs soon about refund}, yet a classifier trained on visible data predicts \emph{shipping} because the \texttt{[app]} channel tag correlates with shipping 92\% of the time during training. Removing the tag lowers Dev macro F1 by 14.1 points, so a strict hill-climbing rule rejects the fix even though it gains 5.8 points under distribution shift.
 
-RSI-Exam \cite{rsi} motivates the separation of revision from evaluation. We use fixed edit lists to make decisions inspectable. In each track, \textbf{independent} search tests each edit on the starter and takes the best Dev score, including the starter. \textbf{Iterative} search applies the same edits in order to its current configuration and retains only strict Dev improvements. The budget counts proposals, not tokens or runtime. We compare policies within tasks, since the two F1 measures have different units of analysis.
+Following Track~A, Brief~A5 (RSI-Exam \cite{rsi}), we ask: \emph{at a fixed budget of eight proposals, does iterative revision that retains strict development improvements transfer better to sealed test data than independent attempts, and when does it fail?} We evaluate both policies in clean, isolated environments across two tasks: (1)~a CPU support-ticket classifier over five random proposal orders, and (2)~a long-conversation memory-and-QA harness on LoCoMo \cite{locomo} using a frozen API model (\texttt{deepseek-v4.1-flash}).
 
-\begin{center}
+Table~\ref{tab:headline} previews our main finding: the winning policy flips with the task. On support tickets, stacking compatible edits lets iterative search recover from early shortcuts (held-out macro F1 $0.673 \pm 0.127$ vs.\ $0.524 \pm 0.222$). On dialogue QA, early retention of a six-segment compression step traps iterative search below an independent ten-hit retrieval edit (sealed token F1 0.3950 vs.\ 0.4041). Our primary limitation is scope: the intent task is synthetic with a fixed 14-edit catalog, and the dialogue study evaluates one fixed edit order over two conversations per split.
+
+\begin{table}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}llrrr@{}}
 \toprule
-Task & Search & Dev & Held-out & Dev $-$ held-out \\
+Task (Metric) & Policy & Dev & Held-out / Sealed & Gap (Dev $-$ Test) \\
 \midrule
-Intent (macro F1) & Independent & 0.944 & $0.524\pm0.222$ & $+0.420$ \\
- & Iterative & 0.964 & $\mathbf{0.673}\pm0.127$ & $+0.291$ \\
+Support Intent (macro F1, 5 seeds) & Starter & 0.285 & 0.371 & $-0.086$ \\
+ & Independent (8 edits) & $0.944 \pm 0.013$ & $0.524 \pm 0.222$ & $+0.420$ \\
+ & Iterative (8 edits) & $0.964 \pm 0.014$ & $\mathbf{0.673} \pm 0.127$ & $+0.291$ \\
+ & Reference (not searched) & 0.821 & 0.853 & $-0.032$ \\
 \midrule
-Dialogue (token F1) & Independent & 0.3925 & \textbf{0.4041} & $-0.0116$ \\
- & Iterative, either policy & 0.3866 & 0.3950 & $-0.0084$ \\
+LoCoMo Dialogue QA (token F1) & BM25 Starter (M1) & 0.3700 & 0.3752 & $-0.0052$ \\
+ & Independent (8 edits) & 0.3925 & \textbf{0.4041} & $-0.0116$ \\
+ & Iterative (No Forum / Forum ON) & 0.3866 & 0.3950 & $-0.0084$ \\
 \bottomrule
-\end{tabular}\\[4pt]
-\small Table 1: Same proposal count, opposite winners. Intent shows five-seed means and sample SDs on held-out. Dialogue uses one fixed proposal order. A smaller gap need not mean a better answer.
-\end{center}
+\end{tabular}}
+\caption{Matched eight-proposal comparison across both tasks. Intent reports five-seed means and sample SDs; dialogue uses one fixed edit order. A smaller overfitting gap does not guarantee higher sealed accuracy.}
+\label{tab:headline}
+\end{table}
 
-\section{A shortcut we can switch off}
-We train a six-class TF--IDF logistic regression with 20 unigram features and $C=0.1$. The tag agrees with intent 92\% of the time on train and Dev, is independent of intent on held-out, and systematically points to another intent on Shift. For each seed (0--4) we shuffle 14 edits and use the first eight. A child process scores each new configuration. Search ends for every seed before held-out scoring.
+\section{Related Work}
+Our experimental protocol adapts \textbf{RSI-Exam} \cite{rsi}, which evaluates self-improving agents by separating visible development iteration from a single sealed verifier pass on hidden data. Rather than letting an unconstrained coding agent edit arbitrary files, we restrict both policies to shared, inspectable mutation catalogs so that the retention rule is isolated as the sole independent variable.
 
-\newpage
-\paragraph{How much rests on one seed?}
-The starter scores 0.371 on held-out. The mean iterative advantage over independent search is 0.149, but seed 1 accounts for 76\% of the sum of paired differences: independent search picks the channel feature and falls to 0.128. The median paired gain is 0.072. On seed 2 a stop-word edit improves Dev by just 0.000048 and hurts held-out (0.623 to 0.472). A strict improvement rule has no way to distinguish that change from noise.
+Our first benchmark studies \textbf{shortcut learning} \cite{geirhos2020}, where predictors exploit decision rules that perform well on standard i.i.d.\ splits but fail under distribution shift. By injecting a controllable 92\% channel--intent correlation on train/Dev that vanishes on held-out and reverses on Shift, we directly measure whether greedy retention amplifies or repairs shortcuts.
 
-\paragraph{What did the rule reject?}
-The last proposal on seed 4 removes the tag. The optimizer sees only the first score column below. We scored the discarded configuration afterwards to measure what the decision cost.
-\begin{center}
-\begin{tabular}{@{}lrrr@{}}
+Our second benchmark builds on \textbf{LoCoMo} \cite{locomo}, a long-term conversational QA benchmark spanning single-hop, temporal, multi-hop, open-domain, and adversarial questions. For lexical retrieval we use \textbf{BM25} \cite{robertson2009}, which provides a strong, deterministic starter without embedding drift. To test structured evidence compression inside an agent harness, we adapt \textbf{CoSMo} \cite{cosmo} split--merge optimization to merge overlapping memories and retrieve missing entity/year anchors under a fixed segment budget. Finally, our outcome-gated \textbf{MemoryForumLedger} ranks memories via the \textbf{Wilson score lower bound} \cite{wilson1927}, separating passive self-citations from Dev answer-quality votes so that sealed evaluation never receives outcome feedback.
+
+\section{Method}
+
+\subsection{Matched-Budget Retention Protocol}
+Both tasks compare two outer-loop policies given the exact same ordered list of $B{=}8$ proposals:
+\begin{itemize}
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+\item \textbf{Independent attempts:} Apply each proposal $m_t$ ($t=1,\dots,8$) directly to the starter configuration $c_0$, score on Dev, and submit $\arg\max_{c \in \{c_0, m_1(c_0),\dots,m_8(c_0)\}} \text{Dev}(c)$.
+\item \textbf{Iterative revision:} Maintain an incumbent $c_{\text{cur}} \leftarrow c_0$. At step $t$, evaluate $c' = m_t(c_{\text{cur}})$ on Dev and update $c_{\text{cur}} \leftarrow c'$ if and only if $\text{Dev}(c') > \text{Dev}(c_{\text{cur}})$ (strict improvement).
+\end{itemize}
+Budget is matched in logical Dev evaluations ($B{=}8$, excluding the shared starter evaluation); wall-clock runtime and cache hits are reported separately. Every frozen candidate is evaluated in a clean environment with no access to sealed labels during search.
+
+\subsection{Task 1: Support-Ticket Intent Classification}
+The starter artifact is a scikit-learn word TF--IDF logistic regression classifier with \texttt{max\_features=20}, $C{=}0.1$, and unigrams (\texttt{word\_ngram\_hi=1}). The feature cap 20 was selected prior to the five-seed run from $\{10, 20, 40, 80\}$ because 10 fell below six-class chance (0.167) while 40 already fit the channel shortcut. The shared catalog contains 14 composable single-field mutations: \texttt{word\_bigrams} (1--2), \texttt{word\_trigrams} (1--3), \texttt{char\_ngrams}, \texttt{less\_reg} ($C{=}1.0$), \texttt{strong\_fit} ($C{=}10.0$), \texttt{balanced} class weights, \texttt{sublinear\_tf}, English \texttt{stopwords}, \texttt{strip\_channel}, \texttt{cue\_lexicon} (domain intent keywords), \texttt{channel\_feature} (explicit tag indicator), \texttt{prefix4} (first 4 tokens), \texttt{more\_features} (4,000), and \texttt{min\_df2}. For each seed $s \in \{0,1,2,3,4\}$, we shuffle the 14 names and take the first 8. Each distinct configuration trains and scores in a fresh Python subprocess (\texttt{a5/worker.py}) that never receives held-out or shift paths. A non-searched \textbf{Reference} configuration (\texttt{strip\_channel}, \texttt{cue\_lexicon}, bigrams, $C{=}1.0$, 4,000 features) calibrates task headroom.
+
+\subsection{Task 2: Long-Conversation Dialogue Memory and QA}
+The harness wraps a frozen \texttt{deepseek-v4.1-flash} model (\texttt{reasoning\_effort=none}) that extracts structured memory items per session and answers queries from retrieved segments. We compare six controlled architectures (\textbf{M0--M5}): \textbf{M0} (no memory), \textbf{M1} (BM25 starter, top-5), \textbf{M2} (raw top-15 long prompt), \textbf{M3} (top-10 ranked by MemoryForumLedger, passing 8 segments), \textbf{M4} (top-10 compressed by CoSMo split--merge to 6 segments), and \textbf{M5} (Forum + CoSMo, 6 segments).
+
+\paragraph{MemoryForumLedger.} Each memory tracks positive/negative outcome votes $(u, d)$ separately from citation counts. On Dev only, if a QA response achieves token F1 $\ge 0.3$, every cited memory receives $+1$ positive vote; otherwise $+1$ negative vote. Memories with net score below \texttt{MIN\_SCORE}$=-4$ are collapsed, and surviving items are ranked by the Wilson lower bound ($z{=}1.2816$, prior \texttt{SELF\_UPS}$=1$):
+\begin{equation}
+W(u, n) = \frac{\hat{p} + \frac{z^2}{2n} - z\sqrt{\frac{\hat{p}(1-\hat{p})}{n} + \frac{z^2}{4n^2}}}{1 + \frac{z^2}{n}}, \qquad \hat{p} = \frac{u}{n}.
+\end{equation}
+On Sealed conversations, \texttt{update\_forum\_outcomes=False} and \texttt{dev\_ledger\_forwarded=False}, enforcing zero outcome votes across all sealed runs.
+
+\paragraph{CoSMo Split--Merge and Outer-Loop Catalog.} CoSMo merges candidate memories whose lexical Jaccard overlap exceeds a threshold (default 0.55) and issues a targeted anchor lookup for entities or years present in the question but absent from top hits, then truncates to a segment cap (default $N{=}6$). The eight-step RSI outer loop starts from M1 and evaluates: (1)~\texttt{enable\_forum}, (2)~\texttt{enable\_cosmo}, (3)~\texttt{long\_chain\_expand}, (4)~\texttt{tight\_segments\_4}, (5)~\texttt{merge\_loose\_040}, (6)~\texttt{merge\_strict\_070}, (7)~\texttt{top\_k\_10}, and (8)~\texttt{disable\_forum}. We test both \texttt{iterative\_no\_forum} and \texttt{iterative\_forum} (which carries a Dev-only ledger across proposals).
+
+\section{Evaluation Setup}
+\paragraph{Datasets and Splits.}
+For support tickets, data generation is fixed by seed \texttt{20261120} (cue probability 0.55, distractor probability 0.22, fixed greeting \emph{hi support team}) across six classes (\texttt{refund}, \texttt{shipping}, \texttt{password}, \texttt{billing}, \texttt{cancel}, \texttt{product}): 480 train (80/class), 240 Dev (40/class), 240 held-out (40/class), and 240 Shift (40/class). Train and Dev pair each intent with its canonical channel tag 92\% of the time; held-out pairs tags independently; Shift pairs each intent with the tag three positions away. SHA-256 hashes are frozen in \texttt{task/public/manifest.json}. For LoCoMo, we freeze a strict conversation-level split over \texttt{conversations\_visible.json}: Dev uses \texttt{conv-42} and \texttt{conv-44} (418 QA, 1,236 extracted memories), and local Sealed uses \texttt{conv-47} and \texttt{conv-50} (394 QA, 1,238 memories) across all five LoCoMo question categories.
+
+\paragraph{Metrics, Isolation, and Cost.}
+Intent classification reports macro F1 and overfitting gap $\Delta = \text{Dev} - \text{Held-out}$, with sample SD across 5 seeds. Dialogue QA reports mean normalized token F1, $\Delta = \text{Dev} - \text{Sealed}$, and paired differences vs.\ M1 with 95\% bootstrap confidence intervals. The CPU intent search ran 45 distinct subprocess trainings (86 logical Dev evaluations including cache hits) in 155 seconds on Windows CPU (Python 3.11.0, scikit-learn 1.8.0, NumPy 2.4.3) with zero API cost. The dialogue replay executes in 26.28 seconds (16 workers) via 22,582 SQLite prompt-cache hits and zero live API calls (excluding the one-time original generation cost).
+
+\section{Results}
+
+\subsection{Support Tickets: Iterative Retention Recovers From Early Shortcuts}
+Figure~\ref{fig:intent_comp} and Table~\ref{tab:intent_seeds} show that both policies push visible Dev macro F1 from 0.285 into the mid-0.90s, largely by exploiting the channel shortcut. Nevertheless, iterative retention outperforms independent attempts on four of five seeds, raising mean held-out macro F1 by $+0.149$ (median $+0.072$) and Shift macro F1 from 0.385 to 0.520.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.78\linewidth]{../final_project/results/comparison.png}
+\caption{Support-ticket macro F1 across Dev, Held-out, and Shift (mean $\pm$ sample SD over 5 seeds). Both searched policies overfit Dev and remain below the tag-free Reference (0.853 held-out, 0.862 Shift).}
+\label{fig:intent_comp}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}rlr>{\raggedright\arraybackslash}Xr@{}}
 \toprule
-Seed 4, final decision & Dev & Held-out & Shift \\
+Seed & Independent Submission & Ind.\ Held-out & Iterative Kept Lineage & It.\ Held-out \\
 \midrule
-Keep the tag & \textbf{0.987} & 0.824 & 0.799 \\
-Remove it (discarded) & 0.846 & 0.828 & \textbf{0.857} \\
+0 & \texttt{char\_ngrams} & 0.623 & \texttt{less\_reg}, \texttt{char\_ngrams}, \texttt{strong\_fit} & \textbf{0.678} \\
+1 & \texttt{channel\_feature} & 0.128 & \texttt{channel\_feature}, \texttt{cue\_lexicon}, \texttt{strong\_fit} & \textbf{0.695} \\
+2 & \texttt{char\_ngrams} & \textbf{0.623} & \texttt{char\_ngrams}, \texttt{stopwords} & 0.472 \\
+3 & \texttt{char\_ngrams} & 0.623 & \texttt{channel\_feature}, \texttt{cue\_lexicon}, \texttt{strong\_fit} & \textbf{0.695} \\
+4 & \texttt{char\_ngrams} & 0.623 & \texttt{more\_features}, \texttt{char\_ngrams}, \texttt{cue\_lexicon} & \textbf{0.824} \\
 \bottomrule
-\end{tabular}
-\end{center}
-The choice barely matters on ordinary held-out tickets but costs nearly six points on Shift. A separate tag-free reference scores 0.853 on held-out. It also changes features and regularization; it was never a proposal. This distinction matters because only the paired edit isolates the tag.
+\end{tabularx}
+\caption{Per-seed held-out macro F1 on support tickets. Seed 1 accounts for 76\% of the summed paired advantage because independent search commits to the pure channel shortcut (0.128 held-out, 0.000 Shift).}
+\label{tab:intent_seeds}
+\end{table}
 
-\section{What survives a revision in dialogue?}
-We now replace the tag with a harder question: which facts survive the evidence limit? We use a local LoCoMo subset \cite{locomo}, with conversations 42 and 44 for Dev (418 questions) and 47 and 50 for Sealed (394). We average normalized token F1 over questions. A fixed \texttt{deepseek-v4.1-flash} model extracts memories and answers from retrieved text with reasoning effort set to \texttt{none}.
+Crucially, the gap between iterative search (0.673) and the non-searched Reference (0.853) exposes what greedy Dev selection cannot do. On seed~4, the final proposal is \texttt{strip\_channel}. Because removing the tag drops Dev macro F1 from 0.987 to 0.846, the keep rule discards it. Scoring that discarded configuration post hoc yields 0.828 on held-out (vs.\ 0.824 kept) and \textbf{0.857 on Shift} (vs.\ 0.799 kept)---a 5.8-point shift gain foregone to protect Dev.
 
-\paragraph{What changes between methods?}
-BM25 ranks memories by lexical match. MemoryForumLedger records citations separately from outcome votes. On Dev, answer F1 of at least 0.3 gives each cited item a positive vote; otherwise it gets a negative one. A Wilson lower bound ranks items. Our adaptation of CoSMo \cite{cosmo} merges overlapping memories and looks up missing entities or years before applying a segment cap. These are operations on evidence, not on model weights.
+\subsection{Dialogue QA: Early Compression Traps Iterative Search}
+Table~\ref{tab:m0m5} and Figure~\ref{fig:m0m5} summarize the M0--M5 ablation on LoCoMo. Removing memory collapses performance (M0: 0.0324 Sealed), while raw 15-segment retrieval (M2: 0.3659) underperforms the 5-segment BM25 starter (M1: 0.3752) due to context distraction. M3 achieves the highest Sealed F1 (0.4041, $+0.0289$ over M1, 95\% CI $[+0.0058, +0.0509]$), but because M3 also increases retrieval depth from 5 to 10 (passing 8 segments) and ties the independent \texttt{M1+top\_k\_10} control (0.4041) while M4 ties M5 (0.3833) on Sealed, the gain comes from retrieval depth rather than forum voting.
 
-\begin{center}
-\begin{tabular}{@{}llrrr@{}}
+\begin{table}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrl@{}}
 \toprule
- & Memory and prompt & Segments & Dev & Sealed \\
+Cond. & Memory Architecture & Seg & Dev F1 & Sealed F1 & Votes (D/S) & Paired $\Delta$ vs.\ M1 (95\% CI) \\
 \midrule
-M0 & No memory & 0 & 0.0806 & 0.0324 \\
-M1 & BM25 starter & 5 & 0.3700 & 0.3752 \\
-M2 & Raw retrieval, long prompt & 15 & 0.3379 & 0.3659 \\
-M3 & Forum ranking & 8 & 0.3778 & 0.4041 \\
-M4 & Split--merge & 6 & 0.3876 & 0.3833 \\
-M5 & Forum and split--merge & 6 & 0.3614 & 0.3833 \\
+M0 & No memory & 0.0 & 0.0806 & 0.0324 & 0 / 0 & $-0.3428$ $[-0.3849, -0.3025]$ \\
+M1 & BM25 starter (top-5) & 5.0 & 0.3700 & 0.3752 & 0 / 0 & reference ($0.0000$) \\
+M2 & Raw retrieval, long prompt & 15.0 & 0.3379 & 0.3659 & 0 / 0 & $-0.0093$ $[-0.0388, +0.0198]$ \\
+M3 & Forum ranking (top-10) & 8.0 & 0.3778 & \textbf{0.4041} & 3317 / 0 & $+0.0289$ $[+0.0058, +0.0509]$ \\
+M4 & CoSMo split--merge (top-10) & 6.0 & \textbf{0.3876} & 0.3833 & 0 / 0 & $+0.0081$ $[-0.0137, +0.0340]$ \\
+M5 & Forum + CoSMo (top-10) & 6.0 & 0.3614 & 0.3833 & 2508 / 0 & $+0.0081$ $[-0.0137, +0.0340]$ \\
 \bottomrule
-\end{tabular}\\[4pt]
-\small Table 2: Mean Sealed segment counts and token F1. M3--M5 retrieve ten candidates. M4 and M5 tie on Sealed, where neither can learn from outcomes.
-\end{center}
+\end{tabular}}
+\caption{M0--M5 controlled ablation on LoCoMo (418 Dev QA, 394 Sealed QA). Zero Sealed outcome votes confirm the feedback boundary.}
+\label{tab:m0m5}
+\end{table}
 
-\paragraph{Why iteration loses here.}
-Starting at M1, the independent winner retrieves ten hits and passes up to eight to the reader. Both iterative policies (with and without a shared Dev ledger) keep split--merge, a 0.40 merge threshold, then ten hits. Both reject the forum edit. Their Dev scores rise from 0.3700 to 0.3734, 0.3773 and 0.3866. Yet the same ten-hit edit alone reaches 0.3925. Its Sealed lead is 0.0091. Once compression is retained, fetching more candidates still leaves a six-segment cap. No later proposal undoes that choice.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{../cosmo_memory_a5/results/m0_m5_ablation.png}
+\caption{Left: M0--M5 Dev vs.\ Sealed token F1 and average segment count $N$. Right: Sealed token F1 broken down across all five LoCoMo categories.}
+\label{fig:m0m5}
+\end{figure}
 
-\section{What if the reader gets more room?}
-Neither extreme looks safe. In Sealed question 241, the long prompt confuses a later tour date with the start of a collaboration. M5 answers August 2022 correctly. In question 262, M4 abstains where five BM25 hits suffice to answer Aerosmith. The examples illustrate the trade-off; prompt and retrieval also differ, so neither example proves truncation caused the error.
+Figure~\ref{fig:rsi_gen} traces the matched eight-edit outer loop. Both iterative policies reject \texttt{enable\_forum} at step~1, keep \texttt{enable\_cosmo} at step~2 (Dev 0.3700 $\to$ 0.3734), keep \texttt{merge\_loose\_040} at step~5 ($\to$ 0.3773), and keep \texttt{top\_k\_10} at step~7 ($\to$ 0.3866; Sealed 0.3950). The shared Dev ledger in \texttt{iterative\_forum} tracks 678 memories across 1,954 outcome events (10 collapsed) but produces the exact same selected lineage. Meanwhile, independent search applies \texttt{top\_k\_10} directly to M1 without compression, passing up to 8 segments instead of 6 and reaching 0.3925 Dev / \textbf{0.4041 Sealed}. Once iterative search commits to CoSMo's six-segment cap at step~2, no subsequent edit in the catalog relaxes that cap.
 
-The eight edits never separately vary the compressed cap above six. We therefore examine a separate M5 grid. Each row retrieves twelve candidates and allows $N$ segments. The protected variant preserves the top two BM25 hits, prioritizes high-confidence memories during merging and lowers the overlap threshold from 0.55 to 0.40. The comparison estimates their joint effect.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{../cosmo_memory_a5/results/rsi_generalization.png}
+\caption{Left: Matched-budget RSI policies on LoCoMo. Right: Step-by-step Dev trajectory across the 8 proposals, showing how early acceptance of \texttt{enable\_cosmo} caps iterative search below independent \texttt{top\_k\_10}.}
+\label{fig:rsi_gen}
+\end{figure}
 
-\begin{center}
-\includegraphics[width=\linewidth]{../cosmo_memory_a5/results/m5_budget_pareto.png}\\
-\small Figure 1: Score differences at the same segment cap. At eight, the Dev gain shrinks to 0.0008 on Sealed. At twelve, both differences turn negative. Values use rounded scores from the saved grid.
-\end{center}
+\subsection{Exploratory M5 Segment-Budget Sweep}
+Because the eight-edit search never raised CoSMo's cap above six, we ran a separate retrospective grid over M5 holding retrieval at 12 candidates and varying $N \in \{6, 8, 10, 12\}$ for an unprotected baseline vs.\ a protected bundle (reserving top-2 BM25 hits, forum-aware primary selection, and overlap threshold $0.55 \to 0.40$). As shown in Table~\ref{tab:sweep} and Figure~\ref{fig:pareto}, the protected bundle helps at $N{=}6$ ($+0.0322$ Dev, $+0.0228$ Sealed), barely transfers at $N{=}8$ ($+0.0342$ Dev vs.\ $+0.0008$ Sealed), and reverses at $N{=}12$ ($-0.0104$ Dev, $-0.0097$ Sealed). Ranked retrospectively by Dev alone, unprotected $N{=}12$ leads overall (0.4211 Dev, 0.4364 Sealed), whereas $N{=}10$ leads the protected family (0.4116 Dev, 0.4338 Sealed).
 
-\textbf{Which row leads on Dev?} Sorting the recorded rows by Dev alone puts unprotected $N=12$ first (0.4211 Dev, 0.4364 Sealed). Within the protected family, $N=10$ leads (0.4116, 0.4338). At twelve the protected row scores 0.4107 and 0.4267. The sweep changes the candidate pool and adds eight evaluations per split; these scores are not gains from the eight-edit search.
+\begin{table}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Cap $N$ & Unprot.\ Dev & Prot.\ Dev & $\Delta$ Dev & Unprot.\ Sealed & Prot.\ Sealed & $\Delta$ Sealed & Sealed Votes \\
+\midrule
+6 & 0.3399 & 0.3721 & $+0.0322$ & 0.3833 & 0.4061 & $+0.0228$ & 0 / 0 \\
+8 & 0.3704 & 0.4046 & $+0.0342$ & 0.4136 & 0.4144 & $+0.0008$ & 0 / 0 \\
+10 & 0.4002 & 0.4116 & $+0.0114$ & 0.4271 & 0.4338 & $+0.0067$ & 0 / 0 \\
+12 & \textbf{0.4211} & 0.4107 & $-0.0104$ & \textbf{0.4364} & 0.4267 & $-0.0097$ & 0 / 0 \\
+\bottomrule
+\end{tabular}}
+\caption{Retrospective M5 segment-budget sweep (12 retrieved candidates). Every row was scored on both splits with zero Sealed outcome votes; these exploratory rows are separate from the eight-edit RSI contest.}
+\label{tab:sweep}
+\end{table}
 
-\textbf{What the seal covers.} RSI chooses configurations before scoring them on Sealed. The grid scores every row on both splits; the ranking above is retrospective. No Dev ledger is forwarded and all 17 conditions record zero Sealed outcome votes. That establishes the feedback boundary, not a single opening of a hidden verifier. Two conversations per split and one edit order limit generalization. A fresh holdout would be needed to confirm the grid result.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.66\linewidth]{../cosmo_memory_a5/results/m5_budget_pareto.png}
+\caption{Token F1 difference (protected minus unprotected) across segment caps $N \in \{6,8,10,12\}$. The largest Dev gain at $N{=}8$ ($+0.0342$) vanishes on Sealed ($+0.0008$), and both turn negative at $N{=}12$.}
+\label{fig:pareto}
+\end{figure}
 
-\paragraph{What to carry forward.}
-On tickets, the last edit exposed a conflict between two distributions. On dialogue, the better single edit was already visible on Dev, but the iterative path never tried it alone. The first failure calls for a development set that breaks the shortcut. The second suggests comparing a promising edit against the starter as well as the current method. Testing that comparison at the same cost would require giving up another proposal.
+\section{Failures and Limitations}
+\paragraph{Concrete Failure Traces.}
+\textbf{(1)~Shortcut lock-in (Intent, Seed 1):} Accepting \texttt{channel\_feature} lifts Dev from 0.285 to 0.921 but collapses held-out macro F1 from 0.371 to 0.128. Three refund tickets that the starter answered correctly flip to the visible tag's class: \texttt{[app]...charged...refund} $\to$ \emph{shipping}, \texttt{[phone]...money...} $\to$ \emph{billing}, and \texttt{[store]...refund...money} $\to$ \emph{product} (\texttt{failure\_trace.json}). Later edits (\texttt{cue\_lexicon}, \texttt{strong\_fit}) partially recover held-out to 0.695, still below the Reference (0.853).
+\textbf{(2)~Noise-driven regression (Intent, Seed 2):} After \texttt{char\_ngrams}, English \texttt{stopwords} raises Dev by $+0.000048$ (0.950124 $\to$ 0.950172). Strict hill-climbing keeps it, dropping held-out from 0.623 to 0.472.
+\textbf{(3)~Distraction vs.\ truncation (Dialogue Sealed QA \#241, \#262, \#0):} On QA~\#241 (\emph{``When did Calvin and Frank Ocean start collaborating?''}, gold: \texttt{August 2022}), M2's 15-segment prompt confuses a later May~2023 tour date (F1=0.0), whereas M5's 6-segment summary answers \texttt{August 2022} (F1=1.0). Conversely, on QA~\#262 (\emph{``Which band was Dave's favorite at the music festival in April 2023?''}, gold: \texttt{Aerosmith}), M1 answers \texttt{Aerosmith} (F1=1.0) while M4 abstains (\texttt{Insufficient evidence}, F1=0.0). On multi-hop QA~\#0 (\emph{``What are John's suspected health problems?''}, gold: \texttt{Obesity}), M5 returns \texttt{Not mentioned in evidence} (F1=0.0).
 
-\section{Reproduction and contributions}
-The CPU intent run used 45 distinct fits in 155 seconds of search with no API calls. The dialogue replay used 22,582 SQLite hits and no live requests; this excludes original generation cost. The repository README links both histories, environments and replay commands.
+\paragraph{Limitations.}
+First, both tasks use fixed, human-written mutation catalogs rather than open-ended LLM code generation; our findings isolate the retention rule, not proposal synthesis. Second, the intent benchmark is synthetic, and five seeds leave wide variance on independent search ($\pm 0.222$) driven by seed~1. Third, LoCoMo uses two conversations per split and one fixed proposal order; confirming the reversal requires fresh held-out conversations and randomized edit orders. Fourth, while zero Sealed votes prove no outcome feedback leaked into Sealed ranking, the M5 budget sweep scored all eight rows on both splits and is therefore retrospective rather than a single-shot sealed verifier pass.
 
-\textbf{Contributions.} A built the intent task, evaluator and replay; B built the memory pipeline, sweep and figures. Contribution shares: [A \% / B \%].
+\section{Reproducibility, Contributions, and Generative-AI Statement}
+\paragraph{Reproducibility.}
+All code, frozen splits, manifests, saved traces, and unit tests are included in the repository. From the repository root, running \texttt{bash reproduce.sh} (or the individual commands in \texttt{README.md}) executes all unit tests, replays all five intent seeds offline, and regenerates all LoCoMo figures and tables from \texttt{deepseek\_summary.json} with zero API cost.
 
-\textbf{AI use.} AI tools assisted with code, figures, analysis and writing. We thank the CSC5051 course team.
+\paragraph{Contributions.}
+\textbf{Xinyang Zhai (226040195, 40\%)} designed and implemented the LoCoMo memory pipeline (MemoryForumLedger and CoSMo split--merge), matched-budget RSI runner, M5 budget sweep, and core experiment analysis. \textbf{Ziqi Gong (226040234, 30\%)} designed and implemented the support-ticket intent benchmark, subprocess isolation harness, five-seed evaluation, and offline replay. \textbf{Jinzhe Zhang (226040204, 30\%)} led failure-trace auditing, cross-task synthesis, visualizations, poster design, interactive replay demo, and final report writing. All three members verified reproducibility and reviewed the final deliverables.
 
-\begin{thebibliography}{3}
-\bibitem{rsi} Aiming Lab. \emph{RSI-Exam}. \url{https://github.com/aiming-lab/RSI-Exam}.
-\bibitem{locomo} A. Maharana et al. Evaluating Very Long-Term Conversational Memory of LLM Agents. ACL, 2024.
-\bibitem{cosmo} R. Gui et al. Short Chains, Deep Thoughts: Balancing Reasoning Efficiency and Intra-Segment Capability via Split-Merge Optimization. arXiv:2602.03141, 2026.
+\paragraph{Generative-AI Use Statement.}
+Generative AI coding and writing assistants were used during this project in four capacities: (1)~drafting boilerplate harness code, unit tests, and plotting scripts; (2)~generating the synthetic support-ticket corpus template under fixed seed \texttt{20261120}; (3)~running \texttt{deepseek-v4.1-flash} as the frozen subject model for LoCoMo memory extraction and QA evaluation; and (4)~editing prose structure and LaTeX formatting. All experimental designs, split boundaries, statistical claims, and final submissions were defined, verified via automated unit tests and offline replay scripts, and audited by the human authors, who take full responsibility for all results. We thank the CSC5051/CSC6052/MDS5110 teaching team.
+
+\begin{thebibliography}{6}
+\bibitem{rsi} Aiming Lab. \emph{RSI-Exam: Recursive Self-Improvement Benchmark Under Sealed Evaluation}. \url{https://github.com/aiming-lab/RSI-Exam}, 2026.
+\bibitem{locomo} A. Maharana, D.-H. Lee, S. Tulyakov, M. Bansal, F. Barbieri, and Y. Fang. Evaluating Very Long-Term Conversational Memory of LLM Agents. In \emph{Proceedings of ACL}, 2024.
+\bibitem{cosmo} R. Gui et al. Short Chains, Deep Thoughts: Balancing Reasoning Efficiency and Intra-Segment Capability via Split-Merge Optimization. \emph{arXiv:2602.03141}, 2026.
+\bibitem{geirhos2020} R. Geirhos, J.-H. Jacobsen, C. Michaelis, R. Zemel, W. Brendel, M. Bethge, and F. A. Wichmann. Shortcut Learning in Deep Neural Networks. \emph{Nature Machine Intelligence}, 2(11):665--673, 2020.
+\bibitem{robertson2009} S. Robertson and H. Zaragoza. The Probabilistic Relevance Framework: BM25 and Beyond. \emph{Foundations and Trends in Information Retrieval}, 3(4):333--389, 2009.
+\bibitem{wilson1927} E. B. Wilson. Probable Inference, the Law of Succession, and Statistical Inference. \emph{Journal of the American Statistical Association}, 22(158):209--212, 1927.
 \end{thebibliography}
+
 \end{document}

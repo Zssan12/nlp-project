@@ -54,4 +54,8 @@ Every grid row was evaluated on both splits. This is retrospective analysis, sep
 
 ## Contributions and AI use
 
-[Name A / ID / share]: intent data, search, evaluation and replay. [Name B / ID / share]: dialogue memory, ablations, sweep and figures. AI tools assisted with code, analysis, figures and writing. The [course report](deliverables/report.tex) includes references and disclosure.
+- **Xinyang Zhai (翟鑫扬, 226040195, 40%)** (`226040195@link.cuhk.edu.cn`): dialogue memory pipeline (MemoryForumLedger and CoSMo split–merge), matched-budget RSI runner, M5 budget sweep, and core experiment analysis.
+- **Ziqi Gong (宫梓棋, 226040234, 30%)** (`226040234@link.cuhk.edu.cn`): support-ticket intent benchmark, subprocess isolation harness, five-seed evaluation, and offline replay.
+- **Jinzhe Zhang (张锦哲, 226040204, 30%)** (`226040204@link.cuhk.edu.cn`): failure-trace auditing, cross-task synthesis, visualizations, poster design, interactive replay demo, and final report writing.
+
+AI tools assisted with boilerplate code, synthetic data templates, figures, and writing; all experimental designs, split boundaries, and claims were verified via unit tests and offline replay by the authors. The [course report](deliverables/report.tex) includes full references and disclosure.

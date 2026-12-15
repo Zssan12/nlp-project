@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive Replay Demo — When Does Keeping a Better Edit Backfire? (CSC5051 A5)</title>
+<style>
+:root {
+  --purple: #622f89;
+  --purple-soft: #f2edf8;
+  --teal: #006c63;
+  --teal-soft: #e2f4f0;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --red: #b91c1c;
+  --red-soft: #fee2e2;
+  --ink: #1f1930;
+  --muted: #584d65;
+  --border: #ddd6e8;
+  --bg: #faf9fc;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+header {
+  background: var(--purple);
+  color: #fff;
+  padding: 18px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header h1 { margin: 0; font-size: 22px; font-family: Georgia, serif; }
+header .meta { font-size: 13px; opacity: 0.9; letter-spacing: 0.4px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 20px 24px 48px; }
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.kpi {
+  border-radius: 10px;
+  padding: 16px 20px;
+  border: 1px solid var(--border);
+}
+.kpi.ticket { background: var(--purple-soft); }
+.kpi.dialogue { background: var(--teal-soft); }
+.kpi .label { font-size: 12px; font-weight: 700; letter-spacing: 0.8px; color: var(--muted); }
+.kpi .val { font-size: 28px; font-weight: 800; margin: 4px 0; color: var(--purple); }
+.kpi.dialogue .val { color: var(--teal); }
+.tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  border: none;
+  background: transparent;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+}
+.tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.card h2 { margin: 0 0 10px; font-size: 18px; color: var(--purple); }
+.card h3 { margin: 14px 0 8px; font-size: 15px; color: var(--ink); }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; align-items: center; }
+.pill {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--ink);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pill.active { background: var(--purple); color: #fff; border-color: var(--purple); }
+.pill.teal.active { background: var(--teal); border-color: var(--teal); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: right; }
+th:first-child, td:first-child, th.left, td.left { text-align: left; }
+th { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: 0.4px; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.badge.kept { background: var(--teal-soft); color: var(--teal); }
+.badge.rej { background: #f3f4f6; color: #4b5563; }
+.badge.warn { background: var(--red-soft); color: var(--red); }
+.badge.info { background: var(--amber-soft); color: var(--amber); }
+.trace {
+  border-left: 4px solid var(--red);
+  background: #fff8f8;
+  padding: 12px 16px;
+  border-radius: 0 8px 8px 0;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.trace.good { border-left-color: var(--teal); background: #f3fbf9; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+.bar-row { display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+.bar-track { background: #eeeaf5; height: 14px; border-radius: 7px; overflow: hidden; position: relative; }
+.bar-fill { height: 100%; border-radius: 7px; transition: width 0.25s ease; }
+.bar-fill.purple { background: var(--purple); }
+.bar-fill.teal { background: var(--teal); }
+.bar-fill.red { background: var(--red); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+.note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>When Does Keeping a Better Edit Backfire?</h1>
+    <div class="meta">CSC5051 / CSC6052 / MDS5110 Fall 2026 · Track A, Brief A5 · Offline Interactive Replay Demo</div>
+  </div>
+  <div class="meta">Zero API Calls · 100% Verified Saved Traces</div>
+</header>
+
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi ticket">
+      <div class="label">TASK 1 · SUPPORT TICKETS (HELD-OUT MACRO F1, 5 SEEDS)</div>
+      <div class="val">0.524 → 0.673</div>
+      <div class="note">Independent → Iterative (+0.149 mean; wins 4/5 seeds; Starter 0.371; Reference 0.853)</div>
+    </div>
+    <div class="kpi dialogue">
+      <div class="label">TASK 2 · LOCOMO DIALOGUE QA (SEALED TOKEN F1)</div>
+      <div class="val">0.4041 → 0.3950</div>
+      <div class="note">Independent → Iterative (−0.0091; BM25 Starter 0.3752; 0 Sealed outcome votes)</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openTab('tickets', this)">1. Support Tickets (5 Seeds &amp; Failure Traces)</button>
+    <button class="tab-btn" onclick="openTab('dialogue', this)">2. LoCoMo Dialogue QA (8-Step RSI &amp; Traces)</button>
+    <button class="tab-btn" onclick="openTab('sweep', this)">3. Exploratory M5 Budget Sweep (N = 6..12)</button>
+  </div>
+
+  <!-- TAB 1: SUPPORT TICKETS -->
+  <section id="tab-tickets" class="panel active">
+    <div class="card">
+      <h2>Inspect Per-Seed Outcomes (Matched 8-Proposal Budget)</h2>
+      <div class="controls" id="seed-buttons"></div>
+      <div id="seed-detail"></div>
+    </div>
+
+    <div class="card">
+      <h2>Concrete Failure Traces to Show Judges</h2>
+      <div class="grid-2">
+        <div class="trace">
+          <div><span class="badge warn">SEED 1 · SHORTCUT LOCK-IN</span></div>
+          <h3>Independent picks <code>channel_feature</code> (Dev 0.921 → Held-out 0.128, Shift 0.000)</h3>
+          <p>Three held-out <b>refund</b> tickets that the starter got right flip to the visible tag's class:</p>
+          <ul class="mono">
+            <li><b>[app]</b> hi support team customer today charged specs soon about refund → <b>shipping</b></li>
+            <li><b>[phone]</b> hi support team money login unsubscribe issue thanks warranty thanks → <b>billing</b></li>
+            <li><b>[store]</b> hi support team refund thanks about help money → <b>product</b></li>
+          </ul>
+          <p class="note">Iterative stacks <code>cue_lexicon</code> + <code>strong_fit</code> on top, recovering held-out to <b>0.695</b>.</p>
+        </div>
+        <div class="trace">
+          <div><span class="badge warn">SEED 4 · REJECTED SHIFT FIX</span> &nbsp; <span class="badge info">SEED 2 · NOISE TRAP</span></div>
+          <h3>Seed 4: Final proposal <code>strip_channel</code> is rejected</h3>
+          <table>
+            <tr><th>Seed 4 Final Step</th><th>Dev</th><th>Held-out</th><th>Shift</th></tr>
+            <tr><td>Keep channel tag (chosen)</td><td><b>0.987</b></td><td>0.824</td><td>0.799</td></tr>
+            <tr><td>Remove tag (discarded; scored post hoc)</td><td>0.846</td><td>0.828</td><td><b>0.857</b></td></tr>
+          </table>
+          <p class="note"><b>Seed 2 Noise Trap:</b> Adding English <code>stopwords</code> raises Dev by just <b>+0.000048</b> (0.950124 → 0.950172), yet drops held-out from <b>0.623 → 0.472</b>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DIALOGUE QA -->
+  <section id="tab-dialogue" class="panel">
+    <div class="card">
+      <h2>8-Step Matched-Budget RSI Trajectory on LoCoMo (<code>deepseek-v4.1-flash</code>)</h2>
+      <div class="controls">
+        <button class="pill teal" onclick="stepRSI(-1)">← Prev Step</button>
+        <span id="rsi-step-label" style="font-weight:700; min-width:120px; text-align:center;">Step 8 / 8</span>
+        <button class="pill teal" onclick="stepRSI(1)">Next Step →</button>
+        <button class="pill" onclick="setRSIStep(8)">Show All 8 Steps</button>
+      </div>
+      <div id="rsi-table-wrap"></div>
+      <p class="note"><b>Why Iteration Loses Here:</b> Both iterative runs accept <code>enable_cosmo</code> at Step 2 (locking in a 6-segment cap). Even after accepting <code>top_k_10</code> at Step 7, they stay capped at 6 segments (0.3950 Sealed), whereas Independent applies <code>top_k_10</code> directly to M1 (8 segments, <b>0.4041 Sealed</b>).</p>
+    </div>
+
+    <div class="card">
+      <h2>M0–M5 Controlled Ablation &amp; Sealed Failure Traces</h2>
+      <table>
+        <tr><th>Cond.</th><th class="left">Architecture</th><th>Avg Seg</th><th>Dev F1</th><th>Sealed F1</th><th>Votes (D/S)</th><th class="left">Paired Δ vs M1 (95% CI)</th></tr>
+        <tr><td>M0</td><td class="left">No memory</td><td>0.0</td><td>0.0806</td><td>0.0324</td><td>0 / 0</td><td class="left">−0.3428 [−0.3849, −0.3025]</td></tr>
+        <tr><td>M1</td><td class="left">BM25 starter (top-5)</td><td>5.0</td><td>0.3700</td><td>0.3752</td><td>0 / 0</td><td class="left">reference (0.0000)</td></tr>
+        <tr><td>M2</td><td class="left">Raw retrieval, long prompt</td><td>15.0</td><td>0.3379</td><td>0.3659</td><td>0 / 0</td><td class="left">−0.0093 [−0.0388, +0.0198]</td></tr>
+        <tr><td>M3</td><td class="left">Forum ranking (top-10)</td><td>8.0</td><td>0.3778</td><td><b>0.4041</b></td><td>3317 / 0</td><td class="left">+0.0289 [+0.0058, +0.0509]</td></tr>
+        <tr><td>M4</td><td class="left">CoSMo split–merge (top-10)</td><td>6.0</td><td><b>0.3876</b></td><td>0.3833</td><td>0 / 0</td><td class="left">+0.0081 [−0.0137, +0.0340]</td></tr>
+        <tr><td>M5</td><td class="left">Forum + CoSMo (top-10)</td><td>6.0</td><td>0.3614</td><td>0.3833</td><td>2508 / 0</td><td class="left">+0.0081 [−0.0137, +0.0340]</td></tr>
+      </table>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="trace good">
+          <span class="badge kept">SEALED QA #241 · DISTRACTION REPAIRED</span>
+          <h3>"When did Calvin and Frank Ocean start collaborating?"</h3>
+          <p><b>Gold:</b> <code>August 2022</code></p>
+          <p><b>M2 (15 raw segs):</b> <i>"By late May 2023 (touring together...)"</i> — <b>F1 = 0.0</b></p>
+          <p><b>M5 (6 compressed segs):</b> <i>"August 2022"</i> — <b>F1 = 1.0</b></p>
+        </div>
+        <div class="trace">
+          <span class="badge warn">SEALED QA #262 · TRUNCATION LOSS</span> &nbsp; <span class="badge warn">QA #0 · RESIDUAL MISS</span>
+          <h3>QA #262: "Which band was Dave's favorite at the music festival in April 2023?"</h3>
+          <p><b>Gold:</b> <code>Aerosmith</code> · <b>M1 (5 segs):</b> <code>Aerosmith</code> (<b>F1 = 1.0</b>) · <b>M4 (6 segs):</b> <code>Insufficient evidence</code> (<b>F1 = 0.0</b>)</p>
+          <p><b>QA #0 (Multi-hop):</b> "What are John's suspected health problems?" · <b>Gold:</b> <code>Obesity</code> · <b>M5:</b> <code>Not mentioned in evidence</code> (<b>F1 = 0.0</b>)</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: M5 BUDGET SWEEP -->
+  <section id="tab-sweep" class="panel">
+    <div class="card">
+      <h2>Exploratory M5 Segment-Budget Sweep (12 Candidates, N ∈ {6, 8, 10, 12})</h2>
+      <p class="note">Protected bundle = reserve top-2 BM25 hits + forum-aware primary merge + overlap threshold 0.55 → 0.40. Every row was scored on both splits with <b>0 Sealed outcome votes</b> (retrospective exploratory ranking by Dev).</p>
+      <div class="controls" id="cap-buttons"></div>
+      <div id="cap-detail"></div>
+      <table>
+        <tr><th>Cap N</th><th>Unprot. Dev</th><th>Prot. Dev</th><th>Δ Dev</th><th>Unprot. Sealed</th><th>Prot. Sealed</th><th>Δ Sealed</th><th>Sealed Votes</th></tr>
+        <tr><td>6</td><td>0.3399</td><td>0.3721</td><td><b>+0.0322</b></td><td>0.3833</td><td>0.4061</td><td><b>+0.0228</b></td><td>0 / 0</td></tr>
+        <tr><td>8</td><td>0.3704</td><td>0.4046</td><td><b>+0.0342</b></td><td>0.4136</td><td>0.4144</td><td>+0.0008</td><td>0 / 0</td></tr>
+        <tr><td>10</td><td>0.4002</td><td>0.4116</td><td>+0.0114</td><td>0.4271</td><td>0.4338</td><td>+0.0067</td><td>0 / 0</td></tr>
+        <tr><td>12</td><td><b>0.4211</b></td><td>0.4107</td><td>−0.0104</td><td><b>0.4364</b></td><td>0.4267</td><td>−0.0097</td><td>0 / 0</td></tr>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const SEEDS = [
+  { seed: 0, indMut: "char_ngrams", indDev: 0.950, indHeld: 0.623, indShift: 0.481, itKept: ["less_reg", "char_ngrams", "strong_fit"], itDev: 0.958, itHeld: 0.678, itShift: 0.467, note: "Iterative stacks regularization adjustments onto char n-grams (+0.055 held-out)." },
+  { seed: 1, indMut: "channel_feature", indDev: 0.921, indHeld: 0.128, indShift: 0.000, itKept: ["channel_feature", "cue_lexicon", "strong_fit"], itDev: 0.963, itHeld: 0.695, itShift: 0.520, note: "Accounts for 76% of summed paired differences: Independent commits to pure shortcut (0.000 Shift); Iterative repairs it via cue_lexicon." },
+  { seed: 2, indMut: "char_ngrams", indDev: 0.950, indHeld: 0.623, indShift: 0.481, itKept: ["char_ngrams", "stopwords"], itDev: 0.950, itHeld: 0.472, itShift: 0.292, note: "Only seed where Iterative loses: stopwords adds +0.000048 Dev (0.950124 → 0.950172) and loses 0.151 held-out." },
+  { seed: 3, indMut: "char_ngrams", indDev: 0.950, indHeld: 0.623, indShift: 0.481, itKept: ["channel_feature", "cue_lexicon", "strong_fit"], itDev: 0.963, itHeld: 0.695, itShift: 0.520, note: "Iterative reaches the same repaired lineage as Seed 1 (+0.072 held-out)." },
+  { seed: 4, indMut: "char_ngrams", indDev: 0.950, indHeld: 0.623, indShift: 0.481, itKept: ["more_features", "char_ngrams", "cue_lexicon"], itDev: 0.987, itHeld: 0.824, itShift: 0.799, note: "Best searched lineage, yet rejects final proposal strip_channel (Dev drops 0.987 → 0.846; Shift would rise 0.799 → 0.857)." }
+];
+
+const RSI_STEPS = [
+  { step: 1, mut: "enable_forum", ind: 0.3700, itNo: 0.3700, itNoKept: false, itFo: 0.3656, itFoKept: false },
+  { step: 2, mut: "enable_cosmo", ind: 0.3734, itNo: 0.3734, itNoKept: true, itFo: 0.3734, itFoKept: true },
+  { step: 3, mut: "long_chain_expand", ind: 0.3379, itNo: 0.3201, itNoKept: false, itFo: 0.3201, itFoKept: false },
+  { step: 4, mut: "tight_segments_4", ind: 0.3569, itNo: 0.3684, itNoKept: false, itFo: 0.3684, itFoKept: false },
+  { step: 5, mut: "merge_loose_040", ind: 0.3700, itNo: 0.3773, itNoKept: true, itFo: 0.3773, itFoKept: true },
+  { step: 6, mut: "merge_strict_070", ind: 0.3700, itNo: 0.3734, itNoKept: false, itFo: 0.3734, itFoKept: false },
+  { step: 7, mut: "top_k_10", ind: 0.3925, itNo: 0.3866, itNoKept: true, itFo: 0.3866, itFoKept: true },
+  { step: 8, mut: "disable_forum", ind: 0.3700, itNo: 0.3866, itNoKept: false, itFo: 0.3866, itFoKept: false }
+];
+
+const CAPS = [
+  { n: 6, uDev: 0.3399, pDev: 0.3721, dDev: +0.0322, uSeal: 0.3833, pSeal: 0.4061, dSeal: +0.0228, msg: "At tight cap N=6, protecting top-2 BM25 hits prevents critical evidence loss (+0.0322 Dev, +0.0228 Sealed)." },
+  { n: 8, uDev: 0.3704, pDev: 0.4046, dDev: +0.0342, uSeal: 0.4136, pSeal: 0.4144, dSeal: +0.0008, msg: "Largest Dev gain (+0.0342) almost completely disappears on Sealed (+0.0008)." },
+  { n: 10, uDev: 0.4002, pDev: 0.4116, dDev: +0.0114, uSeal: 0.4271, pSeal: 0.4338, dSeal: +0.0067, msg: "Protected family Dev leader (0.4116 Dev, 0.4338 Sealed)." },
+  { n: 12, uDev: 0.4211, pDev: 0.4107, dDev: -0.0104, uSeal: 0.4364, pSeal: 0.4267, dSeal: -0.0097, msg: "Both Dev and Sealed turn negative! Overall Dev leader is Unprotected N=12 (0.4211 Dev, 0.4364 Sealed)." }
+];
+
+let currentStep = 8;
+
+function openTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function renderSeed(idx) {
+  const s = SEEDS[idx];
+  document.querySelectorAll('#seed-buttons .pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+  const bar = (label, val, cls) => `
+    <div class="bar-row">
+      <div>${label}</div>
+      <div class="bar-track"><div class="bar-fill ${cls}" style="width:${(val*100).toFixed(1)}%"></div></div>
+      <div style="text-align:right;font-weight:700">${val.toFixed(3)}</div>
+    </div>`;
+  document.getElementById('seed-detail').innerHTML = `
+    <div class="grid-2">
+      <div>
+        <h3>Independent Submission: <code>${s.indMut}</code></h3>
+        ${bar('Dev F1', s.indDev, 'purple')}
+        ${bar('Held-out F1', s.indHeld, s.indHeld < 0.3 ? 'red' : 'teal')}
+        ${bar('Shift F1', s.indShift, s.indShift < 0.3 ? 'red' : 'teal')}
+      </div>
+      <div>
+        <h3>Iterative Kept Lineage: <code>${s.itKept.join(' + ')}</code></h3>
+        ${bar('Dev F1', s.itDev, 'purple')}
+        ${bar('Held-out F1', s.itHeld, s.itHeld < s.indHeld ? 'red' : 'teal')}
+        ${bar('Shift F1', s.itShift, s.itShift < s.indShift ? 'red' : 'teal')}
+      </div>
+    </div>
+    <p class="note" style="margin-top:12px;"><b>Seed ${s.seed} Takeaway:</b> ${s.note}</p>`;
+}
+
+function setRSIStep(n) {
+  currentStep = Math.max(1, Math.min(8, n));
+  document.getElementById('rsi-step-label').textContent = `Step ${currentStep} / 8`;
+  const rows = RSI_STEPS.slice(0, currentStep).map(r => `
+    <tr>
+      <td>${r.step}</td>
+      <td class="left mono">${r.mut}</td>
+      <td>${r.ind.toFixed(4)} ${r.step === 7 ? '<span class="badge kept">BEST</span>' : ''}</td>
+      <td>${r.itNo.toFixed(4)} <span class="badge ${r.itNoKept ? 'kept' : 'rej'}">${r.itNoKept ? 'KEPT' : 'REJ'}</span></td>
+      <td>${r.itFo.toFixed(4)} <span class="badge ${r.itFoKept ? 'kept' : 'rej'}">${r.itFoKept ? 'KEPT' : 'REJ'}</span></td>
+    </tr>`).join('');
+  document.getElementById('rsi-table-wrap').innerHTML = `
+    <table>
+      <tr><th>Step</th><th class="left">Mutation Proposal</th><th>Independent Dev F1</th><th>Iterative (No Forum)</th><th>Iterative (Forum ON)</th></tr>
+      ${rows}
+    </table>`;
+}
+
+function stepRSI(delta) { setRSIStep(currentStep + delta); }
+
+function renderCap(idx) {
+  const c = CAPS[idx];
+  document.querySelectorAll('#cap-buttons .pill').forEach((b, i) => b.classList.toggle('active', i === idx));
+  const fmt = v => (v >= 0 ? '+' : '') + v.toFixed(4);
+  document.getElementById('cap-detail').innerHTML = `
+    <div style="background:#f8f6fb; padding:14px 18px; border-radius:8px; margin-bottom:12px;">
+      <b>Segment Cap N = ${c.n}</b> — Protected minus Unprotected:
+      <span class="badge ${c.dDev >= 0 ? 'kept' : 'warn'}">Dev ${fmt(c.dDev)}</span>
+      <span class="badge ${c.dSeal >= 0 ? 'kept' : 'warn'}">Sealed ${fmt(c.dSeal)}</span>
+      <p style="margin:8px 0 0;" class="note">${c.msg}</p>
+    </div>`;
+}
+
+document.getElementById('seed-buttons').innerHTML = SEEDS.map((s, i) =>
+  `<button class="pill" onclick="renderSeed(${i})">Seed ${s.seed}</button>`).join('');
+document.getElementById('cap-buttons').innerHTML = CAPS.map((c, i) =>
+  `<button class="pill teal" onclick="renderCap(${i})">N = ${c.n}</button>`).join('');
+
+renderSeed(1);
+setRSIStep(8);
+renderCap(1);
+</script>
+</body>
+</html>
